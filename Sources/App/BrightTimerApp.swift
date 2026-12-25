@@ -43,7 +43,7 @@ struct BrightTimerApp: App {
                 .keyboardShortcut("q")
             }
             .padding()
-            .frame(width: 260)
+            .frame(width: 300)
         }
         .menuBarExtraStyle(.window)
     }
