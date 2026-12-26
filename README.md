@@ -114,8 +114,8 @@ To work on the code, open `BrightTimer.xcodeproj` in Xcode and press **Cmd + R**
 Pushing a version tag builds `BrightTimer.dmg` and attaches it to a GitHub release:
 
 ```bash
-git tag v0.2.0
-git push origin v0.2.0
+git tag v0.3.0
+git push origin v0.3.0
 ```
 
 ## Roadmap
