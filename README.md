@@ -85,6 +85,16 @@ It covers turning on DDC/CI on your monitor, installing the app and allowing it 
 - **The brightness doesn't change:** look for a message in the controls. It tells you if no monitor is connected or a monitor doesn't respond. Check that DDC/CI is on in the monitor's own menu. If the monitor is connected to the Mac's built-in HDMI port, try a USB-C to DisplayPort or USB-C to HDMI cable. Some monitors also lock their brightness in HDR or dynamic contrast modes.
 - **The sun icon is missing:** the notch on a MacBook can hide it when the menu bar is full. Open BrightTimer from Spotlight again, and its controls appear in a window.
 
+## Security
+
+- **Stays on your Mac:** BrightTimer has no network code. It doesn't collect or send anything, and your settings are saved only on your Mac.
+- **No admin rights:** it never asks for your password.
+- **Protected while it runs:** from version 0.3.1, the app and its monitor tool use Apple's hardened runtime, which stops other software from loading its own code into them.
+- **App Sandbox is off:** a sandboxed app can't control the monitor this way, so BrightTimer has the same access to your files as other apps you run outside the sandbox.
+- **Not notarized:** Apple hasn't checked the app for malware, so macOS blocks it the first time. Only download it from the [releases page](https://github.com/not-cr4ck3d/bright-timer/releases). Each release lists a SHA-256 checksum. To compare it with your download, run `shasum -a 256 ~/Downloads/BrightTimer.dmg`.
+
+Found a security problem? [Open an issue](https://github.com/not-cr4ck3d/bright-timer/issues), but leave out the details and ask for a private way to share them.
+
 ## Credits
 
 BrightTimer includes [m1ddc](https://github.com/waydabber/m1ddc) by waydabber, which talks to the monitor on Apple Silicon Macs. It's used under the MIT License. Its unmodified source and license are in [Vendor/m1ddc](Vendor/m1ddc), and the license is also inside the app.
