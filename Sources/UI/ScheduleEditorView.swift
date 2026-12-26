@@ -3,25 +3,17 @@ import SwiftUI
 struct ScheduleEditorView: View {
     @ObservedObject var controller: BrightnessController
 
-    private let rowHeight: CGFloat = 60
-    private let maxVisibleRows = 4
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ScrollView {
-                VStack(spacing: 0) {
-                    ForEach($controller.rules) { $rule in
-                        ScheduleRuleRow(
-                            rule: $rule,
-                            canDelete: controller.rules.count > 1,
-                            onCommit: controller.evaluateSchedule,
-                            onDelete: { controller.deleteRule(id: rule.id) }
-                        )
-                        .frame(height: rowHeight)
-                    }
+        VStack(alignment: .leading, spacing: 12) {
+            // Scroll only a long list, so short ones keep the height their controls need.
+            if controller.rules.count > 4 {
+                ScrollView {
+                    rows.padding(.trailing, 4)
                 }
+                .frame(height: 270)
+            } else {
+                rows
             }
-            .frame(height: rowHeight * CGFloat(min(controller.rules.count, maxVisibleRows)))
 
             Button("Add Time", action: controller.addRule)
 
@@ -41,6 +33,19 @@ struct ScheduleEditorView: View {
             .onChange(of: controller.gradualMinutes) { controller.evaluateSchedule() }
         }
     }
+
+    private var rows: some View {
+        VStack(spacing: 12) {
+            ForEach($controller.rules) { $rule in
+                ScheduleRuleRow(
+                    rule: $rule,
+                    canDelete: controller.rules.count > 1,
+                    onCommit: controller.evaluateSchedule,
+                    onDelete: { controller.deleteRule(id: rule.id) }
+                )
+            }
+        }
+    }
 }
 
 private struct ScheduleRuleRow: View {
@@ -49,9 +54,7 @@ private struct ScheduleRuleRow: View {
     let onCommit: () -> Void
     let onDelete: () -> Void
 
-    private var timeText: String {
-        ScheduleRule.date(for: rule.minute).formatted(date: .omitted, time: .shortened)
-    }
+    private var timeText: String { ScheduleRule.timeText(rule.minute) }
 
     private var time: Binding<Date> {
         Binding(
@@ -87,6 +90,5 @@ private struct ScheduleRuleRow: View {
             }
             .accessibilityLabel("Brightness from \(timeText)")
         }
-        .padding(.trailing, 4)
     }
 }

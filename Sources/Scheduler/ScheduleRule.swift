@@ -29,7 +29,7 @@ struct ScheduleRule: Codable, Identifiable, Equatable {
     }
 
     /// A change from one rule's brightness to the next, spread over a number of minutes.
-    struct Change: Equatable {
+    struct Change {
         var from: Int
         var to: Int
         var elapsed: Int // Seconds
@@ -83,8 +83,7 @@ struct ScheduleRule: Codable, Identifiable, Equatable {
     }
 
     static func minute(of date: Date) -> Int {
-        let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
-        return (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+        second(of: date) / 60
     }
 
     /// A date with this time of day, for display and time pickers. The day is fixed
@@ -92,6 +91,10 @@ struct ScheduleRule: Codable, Identifiable, Equatable {
     static func date(for minute: Int) -> Date {
         let parts = DateComponents(year: 2001, month: 1, day: 1, hour: minute / 60, minute: minute % 60)
         return Calendar.current.date(from: parts) ?? Date()
+    }
+
+    static func timeText(_ minute: Int) -> String {
+        date(for: minute).formatted(date: .omitted, time: .shortened)
     }
 }
 

@@ -1,47 +1,117 @@
-import Foundation
+import AppKit
 
-/// Sends brightness commands to the monitor one at a time, off the main thread.
-/// If several values arrive while a command is running, only the latest is sent.
+struct ExternalMonitor {
+    let id: String // The display's system UUID, which stays the same when it is reconnected
+    let name: String
+    let position: Int // Counted from 1 among external monitors, for ddcctl
+
+    /// Every connected display except the built-in one.
+    static func connected() -> [ExternalMonitor] {
+        var displays = [CGDirectDisplayID](repeating: 0, count: 16)
+        var count: UInt32 = 0
+        guard CGGetOnlineDisplayList(UInt32(displays.count), &displays, &count) == .success else { return [] }
+
+        let numberKey = NSDeviceDescriptionKey("NSScreenNumber")
+        return displays.prefix(Int(count))
+            .filter { CGDisplayIsBuiltin($0) == 0 }
+            .enumerated()
+            .compactMap { offset, display in
+                guard let uuid = CGDisplayCreateUUIDFromDisplayID(display)?.takeRetainedValue() else { return nil }
+                let screen = NSScreen.screens.first { $0.deviceDescription[numberKey] as? CGDirectDisplayID == display }
+                return ExternalMonitor(
+                    id: CFUUIDCreateString(nil, uuid) as String,
+                    name: screen?.localizedName ?? "External monitor",
+                    position: offset + 1
+                )
+            }
+    }
+}
+
+/// A command-line tool that sends DDC/CI commands to a monitor.
+struct MonitorTool {
+    let path: String
+    let arguments: (Int, ExternalMonitor) -> [String]
+
+    static let supported = [
+        // Apple Silicon
+        MonitorTool(path: "/opt/homebrew/bin/m1ddc") { ["display", $1.id, "set", "luminance", "\($0)"] },
+        // Intel
+        MonitorTool(path: "/usr/local/bin/ddcctl") { ["-d", "\($1.position)", "-b", "\($0)"] }
+    ]
+}
+
+enum MonitorProblem: Equatable {
+    case noMonitor
+    case toolMissing
+    case notResponding([String])
+
+    var message: String {
+        switch self {
+        case .noMonitor:
+            return "No external monitor is connected."
+        case .toolMissing:
+            return "Install m1ddc (Apple Silicon) or ddcctl (Intel) with Homebrew to control the monitor."
+        case .notResponding(let names):
+            return "No response from \(names.formatted()). Check that DDC/CI is on in the monitor's menu."
+        }
+    }
+}
+
+/// Sends brightness commands one at a time, off the main thread.
+/// If several values arrive while commands are running, only the latest is sent.
 final class MonitorCommandRunner: @unchecked Sendable {
+    private let tools: [MonitorTool]
+    private let timeout: TimeInterval
     private let queue = DispatchQueue(label: "BrightTimer.monitor")
     private let lock = NSLock()
-    private var pending: Int?
-    private let send: (Int) -> Void
+    private var pending: (value: Int, monitors: [ExternalMonitor])?
 
-    init(send: @escaping (Int) -> Void = MonitorCommandRunner.runTool) {
-        self.send = send
+    init(tools: [MonitorTool] = MonitorTool.supported, timeout: TimeInterval = 5) {
+        self.tools = tools
+        self.timeout = timeout
     }
 
-    func setBrightness(_ value: Int) {
-        lock.withLock { pending = value }
+    /// Calls `completion` on the main queue for each value that was sent.
+    func setBrightness(_ value: Int, on monitors: [ExternalMonitor], completion: @escaping (MonitorProblem?) -> Void) {
+        lock.withLock { pending = (value, monitors) }
         queue.async { [self] in
-            let latest: Int? = lock.withLock {
+            let latest = lock.withLock {
                 defer { pending = nil }
                 return pending
             }
-            if let latest { send(latest) }
+            guard let latest else { return }
+            let problem = send(latest.value, to: latest.monitors)
+            DispatchQueue.main.async { completion(problem) }
         }
     }
 
-    private static func runTool(_ value: Int) {
-        let process = Process()
-
-        if FileManager.default.fileExists(atPath: "/opt/homebrew/bin/m1ddc") {
-            process.executableURL = URL(fileURLWithPath: "/opt/homebrew/bin/m1ddc")
-            process.arguments = ["set", "luminance", "\(value)"]
-        } else if FileManager.default.fileExists(atPath: "/usr/local/bin/ddcctl") {
-            process.executableURL = URL(fileURLWithPath: "/usr/local/bin/ddcctl")
-            process.arguments = ["-d", "1", "-b", "\(value)"]
-        } else {
-            print("Neither m1ddc nor ddcctl found.")
-            return
+    private func send(_ value: Int, to monitors: [ExternalMonitor]) -> MonitorProblem? {
+        guard let tool = tools.first(where: { FileManager.default.isExecutableFile(atPath: $0.path) }) else {
+            return .toolMissing
         }
+        let failed = monitors.filter { !run(tool.path, tool.arguments(value, $0)) }
+        return failed.isEmpty ? nil : .notResponding(failed.map(\.name))
+    }
+
+    private func run(_ path: String, _ arguments: [String]) -> Bool {
+        let process = Process()
+        let finished = DispatchSemaphore(value: 0)
+        process.executableURL = URL(fileURLWithPath: path)
+        process.arguments = arguments
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        process.terminationHandler = { _ in finished.signal() }
 
         do {
             try process.run()
-            process.waitUntilExit()
         } catch {
-            print("Could not run the monitor tool: \(error.localizedDescription)")
+            return false
         }
+        if finished.wait(timeout: .now() + timeout) == .timedOut {
+            kill(process.processIdentifier, SIGKILL)
+            finished.wait()
+            return false
+        }
+        return process.terminationStatus == 0
     }
 }
