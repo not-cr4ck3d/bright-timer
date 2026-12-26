@@ -1,6 +1,6 @@
 import AppKit
 
-struct ExternalMonitor {
+struct ExternalMonitor: Identifiable {
     let id: String // The display's system UUID, which stays the same when it is reconnected
     let name: String
     let position: Int // Counted from 1 among external monitors, for ddcctl
@@ -65,40 +65,61 @@ enum MonitorProblem: Equatable {
     }
 }
 
-/// Sends brightness commands one at a time, off the main thread.
-/// If several values arrive while commands are running, only the latest is sent.
+/// Sends brightness commands off the main thread, to all monitors at the same time.
+/// Each monitor gets one command at a time. If several values arrive meanwhile, only the latest is sent.
 final class MonitorCommandRunner: @unchecked Sendable {
     private let tools: [MonitorTool]
     private let timeout: TimeInterval
-    private let queue = DispatchQueue(label: "BrightTimer.monitor")
+    private let queue = DispatchQueue(label: "BrightTimer.monitor", attributes: .concurrent)
     private let lock = NSLock()
-    private var pending: (value: Int, monitors: [ExternalMonitor])?
+    private var monitors: [ExternalMonitor] = []
+    private var pending: [ExternalMonitor.ID: (value: Int, monitor: ExternalMonitor)] = [:]
+    private var busy: Set<ExternalMonitor.ID> = []
+    private var failed: Set<ExternalMonitor.ID> = []
 
     init(tools: [MonitorTool] = MonitorTool.supported, timeout: TimeInterval = 5) {
         self.tools = tools
         self.timeout = timeout
     }
 
-    /// Calls `completion` on the main queue for each value that was sent.
+    /// Calls `completion` on the main queue after each command, with the state of all monitors.
     func setBrightness(_ value: Int, on monitors: [ExternalMonitor], completion: @escaping (MonitorProblem?) -> Void) {
-        lock.withLock { pending = (value, monitors) }
-        queue.async { [self] in
-            let latest = lock.withLock {
-                defer { pending = nil }
-                return pending
+        lock.withLock {
+            self.monitors = monitors
+            for monitor in monitors {
+                pending[monitor.id] = (value, monitor)
+                if busy.insert(monitor.id).inserted {
+                    queue.async { [self] in sendPending(to: monitor.id, completion: completion) }
+                }
             }
-            guard let latest else { return }
-            let problem = send(latest.value, to: latest.monitors)
+        }
+    }
+
+    private func sendPending(to id: ExternalMonitor.ID, completion: @escaping (MonitorProblem?) -> Void) {
+        while let next = takePending(for: id) {
+            let problem = send(next.value, to: next.monitor)
             DispatchQueue.main.async { completion(problem) }
         }
     }
 
-    private func send(_ value: Int, to monitors: [ExternalMonitor]) -> MonitorProblem? {
+    private func takePending(for id: ExternalMonitor.ID) -> (value: Int, monitor: ExternalMonitor)? {
+        lock.withLock {
+            let next = pending.removeValue(forKey: id)
+            if next == nil { busy.remove(id) }
+            return next
+        }
+    }
+
+    private func send(_ value: Int, to monitor: ExternalMonitor) -> MonitorProblem? {
         guard let tool = tools.first(where: { FileManager.default.isExecutableFile(atPath: $0.path) }) else {
             return .toolMissing
         }
-        let failed = monitors.filter { !run(tool.path, tool.arguments(value, $0)) }
-        return failed.isEmpty ? nil : .notResponding(failed.map(\.name))
+        let succeeded = run(tool.path, tool.arguments(value, monitor))
+        return lock.withLock {
+            if succeeded { failed.remove(monitor.id) } else { failed.insert(monitor.id) }
+            let names = monitors.filter { failed.contains($0.id) }.map(\.name)
+            return names.isEmpty ? nil : .notResponding(names)
+        }
     }
 
     private func run(_ path: String, _ arguments: [String]) -> Bool {
