@@ -10,7 +10,13 @@ A small, open-source macOS menu bar app that controls your external monitors' ha
 
 On many external monitors, the Mac's brightness keys don't change the backlight. You have to use the buttons and menu on the monitor itself, and with multiple monitors and variable sunlight in the room, this becomes gnarly. A level that suits daytime is often too bright at night, so you do this again every day.
 
-## Features
+## Download the app
+
+**[Download BrightTimer.dmg](https://github.com/not-cr4ck3d/bright-timer/releases/latest/download/BrightTimer.dmg)** (free and OSS, for macOS 14 or later). This is an early version.
+
+Open it and drag **BrightTimer** to **Applications**. macOS blocks it the first time because it isn't notarized by Apple. [Step 3 of the guide](docs/guide.md#step-3-open-the-app) shows how to allow it.
+
+What it does:
 
 - **Hardware backlight control:** sets each monitor's own brightness instead of applying a software color overlay.
 - **Auto Schedule:** follows a smooth brightness curve that you shape on a graph of the day.
@@ -19,7 +25,15 @@ On many external monitors, the Mac's brightness keys don't change the backlight.
 - **Wake catch-up:** rechecks the schedule as soon as your Mac wakes from sleep.
 - **Manual override:** move the slider at any time to pause the schedule.
 
-This is an early version.
+BrightTimer is small and uses few of your Mac's resources while it's open:
+
+| | BrightTimer 0.2.0 |
+|---|---|
+| Memory (RAM) | About 40 MB |
+| Processor | About 12 seconds of CPU time in 12 hours |
+| Disk space | Less than 1 MB |
+
+These were measured on one Mac with an M4 chip and macOS 27.3, after the app had been open for about 12 hours. With both automatic modes off, it used no measurable CPU time over a minute. Your numbers will vary with your Mac and the mode you use. To check yours, open **Activity Monitor** and search for BrightTimer.
 
 ## Choose how it adjusts
 
@@ -36,22 +50,6 @@ The curve in the [picture at the top](#brighttimer) stays under 10% overnight, r
 ### Match Mac Brightness: the light in the room
 
 Your monitors follow your MacBook's screen, which macOS can adjust to the light in the room. Choose this if the light changes a lot, or you don't want to set times. It follows the real light, so there's nothing to change with the seasons.
-
-## Download the app
-
-**[Download BrightTimer.dmg](https://github.com/not-cr4ck3d/bright-timer/releases/latest/download/BrightTimer.dmg)** (free and OSS, for macOS 14 or later)
-
-Open it and drag **BrightTimer** to **Applications**. macOS blocks it the first time because it isn't notarized by Apple. [Step 3 of the guide](docs/guide.md#step-3-open-the-app) shows how to allow it.
-
-BrightTimer is small and uses few of your Mac's resources while it's open:
-
-| | BrightTimer 0.2.0 |
-|---|---|
-| Memory (RAM) | About 40 MB |
-| Processor | About 12 seconds of CPU time in 12 hours |
-| Disk space | Less than 1 MB |
-
-These were measured on one Mac with an M4 chip and macOS 27.3, after the app had been open for about 12 hours. With both automatic modes off, it used no measurable CPU time over a minute. Your numbers will vary with your Mac and the mode you use. To check yours, open **Activity Monitor** and search for BrightTimer.
 
 ## Ask your agent to set it up
 
