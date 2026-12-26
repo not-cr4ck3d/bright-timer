@@ -80,6 +80,8 @@ To start it automatically, turn on **Open at Login**, next to **Auto Schedule** 
 
 Click the sun icon in the menu bar to open the controls.
 
+<img src="docs/images/auto-schedule-off.png" width="300" alt="BrightTimer controls with Auto Schedule off and brightness at 5%">
+
 - **Set the brightness:** drag the slider. It moves in steps of 5%.
 - **Use the schedule:** turn **Auto Schedule** on. Your times and the gradual setting appear, along with the next change.
 - **Turn the schedule off:** switch **Auto Schedule** off. The controls shrink to a simple slider, and the brightness stays where you set it.
@@ -88,6 +90,8 @@ Click the sun icon in the menu bar to open the controls.
 If you move the slider while Auto Schedule is on, the schedule pauses. Choose **Resume Auto Schedule** to go back to it. It also resumes when your Mac wakes from sleep.
 
 ### Set your own schedule
+
+<img src="docs/images/auto-schedule-on.png" width="300" alt="BrightTimer controls with Auto Schedule on, showing 80% at 8:00 AM, 5% at 5:00 PM and a 15-minute gradual change">
 
 1. Open the controls and turn on **Auto Schedule**.
 2. For each row, set a time and drag its slider to the brightness you want.
