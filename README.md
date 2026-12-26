@@ -6,9 +6,7 @@ A small, open-source macOS menu bar app that controls your external monitors' ha
 
 ## The problem
 
-On many external monitors, the Mac's brightness keys don't change the backlight. You have to use the buttons and menu on the monitor itself, and with multiple monitors and variable sunlight in the room, this becomes gnarly. A level that suits daytime is often too bright at night, so you do this again every day. Apps that only darken the picture leave the backlight as bright as before.
-
-Daylight makes one fixed level even harder to get right. At 8:00 AM the sun may only just be up, so a bright monitor is too much. The light usually peaks around the middle of the day, then fades towards the evening. Sunrise also moves with the seasons, and the clock jumps by an hour when daylight saving time starts or ends.
+On many external monitors, the Mac's brightness keys don't change the backlight. You have to use the buttons and menu on the monitor itself, and with multiple monitors and variable sunlight in the room, this becomes gnarly. A level that suits daytime is often too bright at night, so you do this again every day.
 
 ## Features
 
@@ -46,11 +44,10 @@ Your monitors follow your MacBook's screen, which macOS can adjust to the light 
 
 ## What it costs to run
 
-BrightTimer uses few of your Mac's resources while it's open:
+**Free and OSS.** BrightTimer uses few of your Mac's resources while it's open:
 
 | | BrightTimer 0.2.0 |
 |---|---|
-| Price | Free |
 | Memory (RAM) | About 40 MB |
 | Processor | About 12 seconds of CPU time in 12 hours |
 | Disk space | Less than 1 MB |
