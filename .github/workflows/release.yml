@@ -31,8 +31,12 @@ jobs:
         run: |
           APP=build/Release/BrightTimer.app
           test "$(/usr/libexec/PlistBuddy -c 'Print :LSUIElement' "$APP/Contents/Info.plist")" = true
-          lipo "$APP/Contents/MacOS/BrightTimer" -verify_arch arm64 x86_64
-          codesign --verify --strict "$APP"
+          test "$(lipo -archs "$APP/Contents/MacOS/BrightTimer" | xargs -n1 | sort | xargs)" = "arm64 x86_64"
+          codesign --verify --strict --deep "$APP"
+          HELPER="$APP/Contents/Helpers/m1ddc"
+          test "$(lipo -archs "$HELPER")" = arm64
+          "$HELPER" help | grep -q "Control an external display"
+          cmp Vendor/m1ddc/LICENSE "$APP/Contents/Resources/m1ddc-LICENSE.txt"
           if codesign -d --entitlements - "$APP" 2>/dev/null | grep -q app-sandbox; then
             echo "App Sandbox must stay off for DDC" >&2
             exit 1
