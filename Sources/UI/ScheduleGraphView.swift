@@ -26,7 +26,7 @@ struct ScheduleGraphView: View {
                 }
             }
 
-            Text("Right-click or double-click to add a point. Right-click a point to remove it.")
+            Text("Right click to add/remove a point")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
