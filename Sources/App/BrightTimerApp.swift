@@ -1,109 +1,50 @@
 import SwiftUI
-import Combine
 
 @main
 struct BrightTimerApp: App {
-    @StateObject private var controller = BrightnessController()
+    @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
 
     var body: some Scene {
         MenuBarExtra("BrightTimer", systemImage: "sun.max.fill") {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Monitor Brightness: \(Int(controller.brightness))%")
-                    .font(.headline)
-
-                Slider(value: $controller.brightness, in: 0...100, step: 5) { editing in
-                    if !editing {
-                        controller.manualOverride = true
-                        controller.applyBrightness(Int(controller.brightness))
-                    }
-                }
-
-                Divider()
-
-                Toggle("Auto-Timer (8 AM: 80% / 8 PM: 25%)", isOn: $controller.autoTimerEnabled)
-                    .onChange(of: controller.autoTimerEnabled) { _, enabled in
-                        if enabled {
-                            controller.manualOverride = false
-                            controller.evaluateSchedule()
-                        }
-                    }
-
-                if controller.manualOverride && controller.autoTimerEnabled {
-                    Button("Resume Auto-Timer Now") {
-                        controller.manualOverride = false
-                        controller.evaluateSchedule()
-                    }
-                }
-
-                Divider()
-
-                Button("Quit") {
-                    NSApplication.shared.terminate(nil)
-                }
-                .keyboardShortcut("q")
-            }
-            .padding()
-            .frame(width: 260)
+            MenuBarView(controller: appDelegate.controller)
         }
         .menuBarExtraStyle(.window)
     }
 }
 
-final class BrightnessController: ObservableObject {
-    @Published var brightness: Double = 70
-    @Published var autoTimerEnabled: Bool = true
-    @Published var manualOverride: Bool = false
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    let controller = BrightnessController()
 
-    private var timer: AnyCancellable?
-    private var wakeObserver: NSObjectProtocol?
+    private var window: NSWindow?
 
-    init() {
-        evaluateSchedule()
-
-        // Check schedule every 60 seconds
-        timer = Timer.publish(every: 60, on: .main, in: .common)
-            .autoconnect()
-            .sink { [weak self] _ in
-                self?.evaluateSchedule()
-            }
-
-        // Re-apply schedule immediately when Mac wakes from sleep
-        wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
-            forName: NSWorkspace.didWakeNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            self?.manualOverride = false
-            self?.evaluateSchedule()
-        }
+    /// Hands over to a copy that is already running, for example one opened from another folder.
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        guard let id = Bundle.main.bundleIdentifier,
+              let other = NSRunningApplication.runningApplications(withBundleIdentifier: id)
+                  .first(where: { $0 != .current }),
+              let url = other.bundleURL
+        else { return }
+        NSWorkspace.shared.open(url)
+        NSApp.terminate(nil)
     }
 
-    func evaluateSchedule() {
-        guard autoTimerEnabled, !manualOverride else { return }
-        let hour = Calendar.current.component(.hour, from: Date())
-        let target = (hour >= 8 && hour < 20) ? 80 : 25
-
-        if Int(brightness) != target {
-            brightness = Double(target)
-            applyBrightness(target)
-        }
+    /// Opening the app again from Spotlight or Finder shows the controls in a window,
+    /// so they can be reached when the menu bar icon is hidden.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        let window = self.window ?? makeWindow()
+        self.window = window
+        NSApp.activate()
+        window.makeKeyAndOrderFront(nil)
+        return false
     }
 
-    func applyBrightness(_ value: Int) {
-        let clamped = max(0, min(100, value))
-        let process = Process()
-
-        if FileManager.default.fileExists(atPath: "/opt/homebrew/bin/m1ddc") {
-            process.executableURL = URL(fileURLWithPath: "/opt/homebrew/bin/m1ddc")
-            process.arguments = ["set", "luminance", "\(clamped)"]
-        } else if FileManager.default.fileExists(atPath: "/usr/local/bin/ddcctl") {
-            process.executableURL = URL(fileURLWithPath: "/usr/local/bin/ddcctl")
-            process.arguments = ["-d", "1", "-b", "\(clamped)"]
-        } else {
-            print("Neither m1ddc nor ddcctl found.")
-            return
-        }
-
-        try? process.run()
+    private func makeWindow() -> NSWindow {
+        let window = NSWindow(contentViewController: NSHostingController(rootView: MenuBarView(controller: controller)))
+        window.title = "BrightTimer"
+        window.styleMask = [.titled, .closable]
+        window.isReleasedWhenClosed = false
+        window.center()
+        return window
     }
 }
