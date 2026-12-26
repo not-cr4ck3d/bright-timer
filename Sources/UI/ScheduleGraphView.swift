@@ -15,17 +15,6 @@ struct ScheduleGraphView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            TimelineView(.everyMinute) { context in
-                HStack {
-                    Text(status(at: context.date))
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Text(readout ?? "")
-                }
-                .font(.caption)
-                .monospacedDigit()
-            }
-
             HStack(spacing: 0) {
                 levelLabels
                 VStack(spacing: 2) {
@@ -62,13 +51,27 @@ struct ScheduleGraphView: View {
                 onSecondaryClick: { secondaryClick(at: $0, scale: scale) },
                 onHover: {
                     interaction.pointer = $0
-                    interaction.pointerScale = scale
+                    interaction.usesKeyboard = false
                 }
             )
             .accessibilityHidden(true)
 
             ForEach(points) { point in
                 handle(for: point, scale: scale)
+            }
+
+            if let tooltip = tooltip(scale) {
+                Text(tooltip.text)
+                    .font(.caption)
+                    .monospacedDigit()
+                    .fixedSize()
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .background(Color(nsColor: .windowBackgroundColor), in: RoundedRectangle(cornerRadius: 5))
+                    .overlay(RoundedRectangle(cornerRadius: 5).stroke(.primary.opacity(0.2)))
+                    .position(tooltip.position)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             }
         }
     }
@@ -102,7 +105,7 @@ struct ScheduleGraphView: View {
         var nowLine = Path()
         nowLine.move(to: scale.position(minute: Double(now), level: 0))
         nowLine.addLine(to: scale.position(minute: Double(now), level: 100))
-        canvas.stroke(nowLine, with: .color(.orange), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
+        canvas.stroke(nowLine, with: .color(.primary), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
     }
 
     private func handle(for point: SchedulePoint, scale: GraphScale) -> some View {
@@ -115,6 +118,7 @@ struct ScheduleGraphView: View {
             .focused($focusedID, equals: point.id)
             .focusEffectDisabled()
             .onKeyPress(keys: [.upArrow, .downArrow, .leftArrow, .rightArrow], phases: [.down, .repeat]) { press in
+                interaction.usesKeyboard = true
                 switch press.key {
                 case .upArrow: nudge(point, level: 1)
                 case .downArrow: nudge(point, level: -1)
@@ -124,6 +128,7 @@ struct ScheduleGraphView: View {
                 return .handled
             }
             .onKeyPress(.return) {
+                interaction.usesKeyboard = true
                 add(after: point)
                 return .handled
             }
@@ -176,28 +181,23 @@ struct ScheduleGraphView: View {
         .accessibilityHidden(true)
     }
 
-    private func status(at date: Date) -> String {
-        guard let level = ScheduleCurve.brightness(atSecond: DayTime.second(of: date), in: points) else { return "" }
-        if controller.manualOverride { return "Paused. The schedule is at \(level)%." }
-        guard points.count > 1, let next = ScheduleCurve.next(after: DayTime.minute(of: date), in: points) else {
-            return "\(level)% all day"
-        }
-        return "Now: \(level)%. Next point: \(next.brightness)% at \(DayTime.text(next.minute))"
-    }
+    // MARK: Tooltip
 
-    /// The time and level of the point being dragged, focused or pointed at, or of the place under the pointer.
-    private var readout: String? {
-        if let id = interaction.drag?.id, let point = points.first(where: { $0.id == id }) { return text(for: point) }
-        if let pointer = interaction.pointer, let pointerScale = interaction.pointerScale {
-            if let point = nearestPoint(to: pointer, scale: pointerScale) { return text(for: point) }
-            return "\(DayTime.text(pointerScale.minute(at: pointer))): \(pointerScale.level(at: pointer))%"
+    /// The time and level of the point being dragged or pointed at, of the curve at the pointer's time,
+    /// or of a point that was just changed with the keyboard.
+    private func tooltip(_ scale: GraphScale) -> (text: String, position: CGPoint)? {
+        func tip(_ minute: Int, _ level: Int, at position: CGPoint) -> (text: String, position: CGPoint) {
+            // Above the place, or below it near the top, and always inside the graph
+            let x = min(max(position.x, 46), scale.size.width - 46)
+            return ("\(DayTime.text(minute)), \(level)%", CGPoint(x: x, y: position.y < 34 ? position.y + 24 : position.y - 24))
         }
-        if let point = points.first(where: { $0.id == focusedID }) { return text(for: point) }
-        return nil
-    }
-
-    private func text(for point: SchedulePoint) -> String {
-        "\(DayTime.text(point.minute)): \(point.brightness)%"
+        let selected = interaction.drag?.id ?? hoveredPoint(scale)?.id ?? (interaction.usesKeyboard ? focusedID : nil)
+        if let point = points.first(where: { $0.id == selected }) {
+            return tip(point.minute, point.brightness, at: scale.position(of: point))
+        }
+        guard let pointer = interaction.pointer else { return nil }
+        let minute = scale.minute(at: pointer)
+        return ScheduleCurve.brightness(atSecond: minute * 60, in: points).map { tip(minute, $0, at: pointer) }
     }
 
     // MARK: Pointer
@@ -287,7 +287,7 @@ private final class GraphInteraction: ObservableObject {
     @Published var draft: [SchedulePoint]?
     @Published var drag: Drag?
     @Published var pointer: CGPoint?
-    @Published var pointerScale: GraphScale?
+    @Published var usesKeyboard = false
 }
 
 /// Converts between places in the graph and times and levels. The margin leaves room for points at the edges.

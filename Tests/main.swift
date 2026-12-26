@@ -263,6 +263,15 @@ if CommandLine.arguments.count > 1 {
             controller.setPoints(points)
             window.appearance = NSAppearance(named: appearance)
             settle()
+            if let area = find("PointerView", in: hosting) {
+                // Point at a place, so the picture shows the tooltip.
+                let place = GraphScale(size: area.bounds.size).position(minute: name == "1" ? 1440 : name == "4" ? 720 : 0, level: name == "1" ? 0 : name == "4" ? 90 : 100)
+                area.mouseMoved(with: NSEvent.mouseEvent(
+                    with: .mouseMoved, location: area.convert(place, to: nil), modifierFlags: [], timestamp: 0,
+                    windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 0, pressure: 0
+                )!)
+                settle()
+            }
             guard let image = hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds) else { continue }
             hosting.cacheDisplay(in: hosting.bounds, to: image)
             try! image.representation(using: .png, properties: [:])!.write(to: folder.appendingPathComponent("\(name)-\(mode).png"))

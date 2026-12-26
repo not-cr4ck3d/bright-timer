@@ -71,11 +71,6 @@ enum ScheduleCurve {
         level(atMinute: Double(second) / 60, in: points).map { Int($0.rounded()) }
     }
 
-    /// The first point after `minute`, wrapping round to the next day.
-    static func next(after minute: Int, in points: [SchedulePoint]) -> SchedulePoint? {
-        points.first { $0.minute > minute } ?? points.first
-    }
-
     // MARK: Editing
 
     /// The nearest time a point can be placed at.
