@@ -4,6 +4,8 @@ A small, open-source macOS menu bar app that controls your external monitors' ha
 
 ## The problem
 
+<img src="docs/images/auto-schedule-on.png" width="300" alt="BrightTimer controls with Auto Schedule on, showing 50% at 8:00 AM, 90% at 12:00 PM, 5% at 5:00 PM and a 15-minute gradual change">
+
 On many external monitors, the Mac's brightness keys don't change the backlight. You have to use the buttons and menu on the monitor itself. A level that suits daytime is often too bright at night, so you do this again every day, on each monitor. Apps that only darken the picture leave the backlight as bright as before.
 
 Daylight makes one fixed level even harder to get right. At 8:00 AM the sun may only just be up, so a bright monitor is too much. The light usually peaks around the middle of the day, then fades towards the evening. Sunrise also moves with the seasons, and the clock jumps by an hour when daylight saving time starts or ends.
@@ -82,9 +84,7 @@ Click the sun icon and drag the slider. It moves in steps of 5%, and your monito
 3. Choose **Add Time** for another change during the day, or the trash icon to remove one.
 4. Choose how long **Change gradually** takes, or turn it off to change at once.
 
-<img src="docs/images/auto-schedule-on.png" width="300" alt="BrightTimer controls with Auto Schedule on, showing 50% at 8:00 AM, 90% at 12:00 PM, 5% at 5:00 PM and a 15-minute gradual change">
-
-Each brightness lasts until the next time in the list. In the picture, the monitor stays at 50% through the morning, goes up to 90% at noon and drops to 5% at 5:00 PM. Changes are saved as you make them.
+Each brightness lasts until the next time in the list. In the [picture at the top](#the-problem), the monitor stays at 50% through the morning, goes up to 90% at noon and drops to 5% at 5:00 PM. Changes are saved as you make them.
 
 A gradual change starts at the time you set, and it works for both dimming and brightening. With 25% at 8:00 PM and 15 minutes, the monitor starts dimming at 8:00 PM and reaches 25% at 8:15 PM. If the next time comes sooner, the change finishes by then.
 
