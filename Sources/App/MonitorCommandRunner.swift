@@ -32,12 +32,20 @@ struct MonitorTool {
     let path: String
     let arguments: (Int, ExternalMonitor) -> [String]
 
+    #if arch(arm64)
+    /// The copy of m1ddc inside the app.
     static let supported = [
-        // Apple Silicon
-        MonitorTool(path: "/opt/homebrew/bin/m1ddc") { ["display", $1.id, "set", "luminance", "\($0)"] },
-        // Intel
+        MonitorTool(path: Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/m1ddc").path) {
+            ["display", $1.id, "set", "luminance", "\($0)"]
+        }
+    ]
+    static let missingMessage = "Part of BrightTimer is missing. Install the app again."
+    #else
+    static let supported = [
         MonitorTool(path: "/usr/local/bin/ddcctl") { ["-d", "\($1.position)", "-b", "\($0)"] }
     ]
+    static let missingMessage = "Install ddcctl with Homebrew to control the monitor."
+    #endif
 }
 
 enum MonitorProblem: Equatable {
@@ -50,7 +58,7 @@ enum MonitorProblem: Equatable {
         case .noMonitor:
             return "No external monitor is connected."
         case .toolMissing:
-            return "Install m1ddc (Apple Silicon) or ddcctl (Intel) with Homebrew to control the monitor."
+            return MonitorTool.missingMessage
         case .notResponding(let names):
             return "No response from \(names.formatted()). Check that DDC/CI is on in the monitor's menu."
         }

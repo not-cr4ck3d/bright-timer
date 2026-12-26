@@ -55,6 +55,7 @@
 				B70000000000000000000007 /* Sources */,
 				B70000000000000000000003 /* Frameworks */,
 				B70000000000000000000008 /* Resources */,
+				B70000000000000000000010 /* Build m1ddc */,
 			);
 			buildRules = (
 			);
@@ -105,6 +106,35 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		B70000000000000000000010 /* Build m1ddc */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/scripts/build-m1ddc.sh",
+				"$(SRCROOT)/Vendor/m1ddc/LICENSE",
+				"$(SRCROOT)/Vendor/m1ddc/sources/ioregistry.m",
+				"$(SRCROOT)/Vendor/m1ddc/sources/i2c.m",
+				"$(SRCROOT)/Vendor/m1ddc/sources/avservice.m",
+				"$(SRCROOT)/Vendor/m1ddc/sources/m1ddc.m",
+				"$(SRCROOT)/Vendor/m1ddc/headers/ioregistry.h",
+				"$(SRCROOT)/Vendor/m1ddc/headers/i2c.h",
+				"$(SRCROOT)/Vendor/m1ddc/headers/avservice.h",
+				"$(SRCROOT)/Vendor/m1ddc/headers/utils.h",
+			);
+			name = "Build m1ddc";
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/Helpers/m1ddc",
+				"$(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/Resources/m1ddc-LICENSE.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "\"$SRCROOT/scripts/build-m1ddc.sh\" \"$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		B70000000000000000000007 /* Sources */ = {
