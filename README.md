@@ -2,7 +2,8 @@
 
 A small, open-source macOS menu bar app that controls your external monitors' hardware brightness over **DDC/CI** and changes it automatically by time of day.
 
-<img src="docs/images/auto-schedule-off.png" width="300" alt="BrightTimer controls with all switches off and brightness at 0%">
+<img src="docs/images/auto-schedule-off.png" width="300" align="top" alt="BrightTimer controls with all switches off and brightness at 0%">
+<img src="docs/images/auto-schedule-on.png" width="360" align="top" alt="BrightTimer with Auto Schedule on, showing a smooth brightness curve over the day with four points and a dotted line at the current time">
 
 ## The problem
 
@@ -91,9 +92,7 @@ Turn on **Auto Schedule** to see the graph. Time runs from midnight to midnight,
 - **Remove a point:** right-click it. The last one always stays.
 - **Check a time:** hover over the graph to see the time and brightness.
 
-<img src="docs/images/auto-schedule-on.png" width="360" alt="BrightTimer controls with Auto Schedule on, showing a brightness curve through 5% at 7:00 AM, 50% at 8:00 AM, 90% at 12:00 PM and 5% at 5:00 PM">
-
-The brightness changes smoothly from each point to the next, and from the last point round to the first. To hold a level, add a second point with the same brightness. In the picture, 5% at both 5:00 PM and 7:00 AM keeps the night dim. Changes are saved as you make them.
+The brightness changes smoothly from each point to the next, and from the last point round to the first. To hold a level, add a second point with the same brightness. In the [picture at the top](#brighttimer), the monitors are dim overnight, brightest in the early afternoon and dim again by the evening. Changes are saved as you make them.
 
 **To pause the schedule,** move the main slider. It resumes when you choose **Resume Auto Schedule** or your Mac wakes from sleep. **To stop it,** turn off **Auto Schedule**. The brightness stays where it is.
 
