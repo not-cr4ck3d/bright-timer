@@ -23,8 +23,9 @@ struct ControlPanel: View {
                 .font(.headline)
 
             Slider(value: $controller.brightness, in: 0...100, step: 5) { editing in
+                // Pause the schedule from the start of the drag so it can't move the slider.
+                controller.manualOverride = true
                 if !editing {
-                    controller.manualOverride = true
                     controller.applyBrightness(Int(controller.brightness))
                 }
             }
@@ -75,6 +76,10 @@ struct ControlPanel: View {
     }
 
     private func nextChange(after date: Date) -> String {
+        if let change = controller.change(at: date) {
+            let end = ScheduleRule.date(for: change.endMinute).formatted(date: .omitted, time: .shortened)
+            return "Changing to \(change.to)% by \(end)"
+        }
         guard let rule = ScheduleRule.next(after: ScheduleRule.minute(of: date), in: controller.rules) else { return "" }
         let time = ScheduleRule.date(for: rule.minute).formatted(date: .omitted, time: .shortened)
         return "Next: \(rule.brightness)% at \(time)"
@@ -91,20 +96,31 @@ final class BrightnessController: ObservableObject {
         didSet { if rules != oldValue { store.save(rules) } }
     }
 
+    @Published var changesGradually: Bool {
+        didSet { store.saveChangesGradually(changesGradually) }
+    }
+    @Published var gradualMinutes: Int {
+        didSet { store.saveGradualMinutes(gradualMinutes) }
+    }
+
     private let store: ScheduleStore
+    private let monitor: MonitorCommandRunner
     private var lastApplied: Int?
 
     private var timer: AnyCancellable?
     private var wakeObserver: NSObjectProtocol?
 
-    init(store: ScheduleStore = ScheduleStore()) {
+    init(store: ScheduleStore = ScheduleStore(), monitor: MonitorCommandRunner = MonitorCommandRunner()) {
         self.store = store
+        self.monitor = monitor
         autoTimerEnabled = store.loadAutoTimerEnabled()
         rules = store.loadRules()
+        changesGradually = store.loadChangesGradually()
+        gradualMinutes = store.loadGradualMinutes()
         evaluateSchedule()
 
-        // Check schedule every 60 seconds
-        timer = Timer.publish(every: 60, on: .main, in: .common)
+        // Check often enough for gradual changes to look smooth
+        timer = Timer.publish(every: 5, tolerance: 1, on: .main, in: .common)
             .autoconnect()
             .sink { [weak self] _ in
                 self?.evaluateSchedule()
@@ -123,13 +139,21 @@ final class BrightnessController: ObservableObject {
 
     func evaluateSchedule() {
         guard autoTimerEnabled, !manualOverride,
-              let target = ScheduleRule.active(at: ScheduleRule.minute(of: Date()), in: rules)?.brightness
+              let target = ScheduleRule.brightness(
+                  atSecond: ScheduleRule.second(of: Date()), in: rules, over: activeGradualMinutes
+              )
         else { return }
 
         if Int(brightness) != target || lastApplied != target {
             brightness = Double(target)
             applyBrightness(target)
         }
+    }
+
+    private var activeGradualMinutes: Int { changesGradually ? gradualMinutes : 0 }
+
+    func change(at date: Date) -> ScheduleRule.Change? {
+        ScheduleRule.change(atSecond: ScheduleRule.second(of: date), in: rules, over: activeGradualMinutes)
     }
 
     /// Adds a time with the level that already applies then, so nothing changes until it is edited.
@@ -153,19 +177,6 @@ final class BrightnessController: ObservableObject {
     func applyBrightness(_ value: Int) {
         let clamped = max(0, min(100, value))
         lastApplied = clamped
-        let process = Process()
-
-        if FileManager.default.fileExists(atPath: "/opt/homebrew/bin/m1ddc") {
-            process.executableURL = URL(fileURLWithPath: "/opt/homebrew/bin/m1ddc")
-            process.arguments = ["set", "luminance", "\(clamped)"]
-        } else if FileManager.default.fileExists(atPath: "/usr/local/bin/ddcctl") {
-            process.executableURL = URL(fileURLWithPath: "/usr/local/bin/ddcctl")
-            process.arguments = ["-d", "1", "-b", "\(clamped)"]
-        } else {
-            print("Neither m1ddc nor ddcctl found.")
-            return
-        }
-
-        try? process.run()
+        monitor.setBrightness(clamped)
     }
 }

@@ -28,6 +28,53 @@ struct ScheduleRule: Codable, Identifiable, Equatable {
         return (upcoming.isEmpty ? rules : upcoming).min { $0.minute < $1.minute }
     }
 
+    /// A change from one rule's brightness to the next, spread over a number of minutes.
+    struct Change: Equatable {
+        var from: Int
+        var to: Int
+        var elapsed: Int // Seconds
+        var duration: Int // Seconds
+        var endMinute: Int
+
+        var brightness: Int {
+            from + Int((Double(to - from) * Double(elapsed) / Double(duration)).rounded())
+        }
+    }
+
+    /// The gradual change running at `second` of the day, if there is one. It depends only on
+    /// the clock, so it is still right after sleep or a relaunch. It starts at the rule's time
+    /// and is shortened if the next rule starts before it would finish.
+    static func change(atSecond second: Int, in rules: [ScheduleRule], over minutes: Int) -> Change? {
+        guard let rule = active(at: second / 60, in: rules),
+              let previous = active(at: (rule.minute + 1439) % 1440, in: rules),
+              let following = next(after: rule.minute, in: rules),
+              previous.brightness != rule.brightness
+        else { return nil }
+
+        let gap = (following.minute - rule.minute + 1440) % 1440
+        let length = min(minutes, gap == 0 ? 1440 : gap)
+        let elapsed = (second - rule.minute * 60 + 86_400) % 86_400
+        guard elapsed < length * 60 else { return nil }
+
+        return Change(
+            from: previous.brightness,
+            to: rule.brightness,
+            elapsed: elapsed,
+            duration: length * 60,
+            endMinute: (rule.minute + length) % 1440
+        )
+    }
+
+    static func brightness(atSecond second: Int, in rules: [ScheduleRule], over minutes: Int) -> Int? {
+        change(atSecond: second, in: rules, over: minutes)?.brightness
+            ?? active(at: second / 60, in: rules)?.brightness
+    }
+
+    static func second(of date: Date) -> Int {
+        let parts = Calendar.current.dateComponents([.hour, .minute, .second], from: date)
+        return ((parts.hour ?? 0) * 60 + (parts.minute ?? 0)) * 60 + (parts.second ?? 0)
+    }
+
     /// A time no rule uses yet: noon if it is free, then the hours after it, then any minute.
     static func unusedMinute(in rules: [ScheduleRule]) -> Int? {
         let used = Set(rules.map(\.minute))
@@ -48,12 +95,15 @@ struct ScheduleRule: Codable, Identifiable, Equatable {
     }
 }
 
-/// Keeps the schedule and the Auto-Timer switch between launches.
+/// Keeps the schedule and its settings between launches.
 struct ScheduleStore {
-    var defaults: UserDefaults = .standard
+    static let gradualMinuteChoices = [5, 15, 30, 60]
 
+    private let defaults: UserDefaults
     private let rulesKey = "scheduleRules"
     private let autoTimerKey = "autoTimerEnabled"
+    private let gradualKey = "changesGradually"
+    private let gradualMinutesKey = "gradualMinutes"
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -72,6 +122,23 @@ struct ScheduleStore {
     func save(_ rules: [ScheduleRule]) {
         guard let data = try? JSONEncoder().encode(rules) else { return }
         defaults.set(data, forKey: rulesKey)
+    }
+
+    func loadChangesGradually() -> Bool {
+        defaults.object(forKey: gradualKey) as? Bool ?? true
+    }
+
+    func saveChangesGradually(_ enabled: Bool) {
+        defaults.set(enabled, forKey: gradualKey)
+    }
+
+    func loadGradualMinutes() -> Int {
+        let minutes = defaults.integer(forKey: gradualMinutesKey)
+        return Self.gradualMinuteChoices.contains(minutes) ? minutes : 15
+    }
+
+    func saveGradualMinutes(_ minutes: Int) {
+        defaults.set(minutes, forKey: gradualMinutesKey)
     }
 
     func loadAutoTimerEnabled() -> Bool {

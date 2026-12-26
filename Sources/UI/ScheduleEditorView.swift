@@ -24,6 +24,21 @@ struct ScheduleEditorView: View {
             .frame(height: rowHeight * CGFloat(min(controller.rules.count, maxVisibleRows)))
 
             Button("Add Time", action: controller.addRule)
+
+            HStack {
+                Toggle("Change gradually", isOn: $controller.changesGradually)
+                Spacer()
+                Picker("Length of a gradual change", selection: $controller.gradualMinutes) {
+                    ForEach(ScheduleStore.gradualMinuteChoices, id: \.self) { minutes in
+                        Text("\(minutes) min").tag(minutes)
+                    }
+                }
+                .labelsHidden()
+                .fixedSize()
+                .disabled(!controller.changesGradually)
+            }
+            .onChange(of: controller.changesGradually) { controller.evaluateSchedule() }
+            .onChange(of: controller.gradualMinutes) { controller.evaluateSchedule() }
         }
     }
 }
