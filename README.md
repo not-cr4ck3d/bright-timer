@@ -10,19 +10,17 @@ On many external monitors, the Mac's brightness keys don't change the backlight.
 
 Daylight makes one fixed level even harder to get right. At 8:00 AM the sun may only just be up, so a bright monitor is too much. The light usually peaks around the middle of the day, then fades towards the evening. Sunrise also moves with the seasons, and the clock jumps by an hour when daylight saving time starts or ends.
 
-BrightTimer changes the backlight itself, on all your external monitors. It can follow your own schedule or your Mac's screen.
-
 ## Features
 
 - **Hardware backlight control:** sets each monitor's own brightness instead of applying a software color overlay.
 - **Auto Schedule:** sets the brightness at the times you choose. It starts with 80% at 8 AM and 25% at 8 PM.
-- **Gradual changes:** moves to the new brightness over 15 minutes, or a length you choose.
+- **Gradual changes:** moves to the new brightness over 15 minutes, or any length from 5 to 60 minutes.
 - **Match Mac Brightness:** follows your MacBook's screen, including its automatic brightness, instead of a schedule.
 - **All external monitors:** sets every connected external monitor to the same level.
 - **Wake catch-up:** rechecks the schedule as soon as your Mac wakes from sleep.
-- **Manual override:** moving the slider pauses the schedule until you choose **Resume Auto Schedule** or your Mac wakes from sleep.
+- **Manual override:** move the slider at any time to pause the schedule.
 
-This is an early version. On Apple Silicon Macs, the app is the only thing you install. Intel Macs also need a command-line tool from Homebrew.
+This is an early version.
 
 ## Choose how it adjusts
 
@@ -34,17 +32,17 @@ Your monitors follow the times and levels you choose, separately from your Mac's
 
 | Time | Brightness | Why |
 |---|---|---|
-| 8:00 AM | 50% | A gentle start, when the sun may only just be up |
+| 8:00 AM | 50% | A gentle start |
 | 12:00 PM | 90% | Around the brightest part of the day |
 | 5:00 PM | 5% | Dim for the evening |
 
-**Change gradually** spreads each change over 5 to 60 minutes. Add more times for a smoother curve, such as 70% at 10:00 AM.
+Add more times for a smoother curve, such as 70% at 10:00 AM.
 
 **The times follow the clock, not the sun.** 8:00 AM stays 8:00 AM when daylight saving time starts or ends, and BrightTimer doesn't know when the sun rises where you are. You may want to adjust your times as the seasons change.
 
 ### Match Mac Brightness: the light in the room
 
-Your monitors follow your MacBook's screen, which macOS can adjust to the light in the room. Choose this if the light changes a lot, or you don't want to set times. It follows the real light, so there's nothing to change with the seasons. The lid must be open, and **Automatically adjust brightness** must be on in macOS.
+Your monitors follow your MacBook's screen, which macOS can adjust to the light in the room. Choose this if the light changes a lot, or you don't want to set times. It follows the real light, so there's nothing to change with the seasons.
 
 ## What it costs to run
 
@@ -65,7 +63,7 @@ You need macOS 14 or later and an external monitor that supports DDC/CI. You onl
 
 ### Step 1: Turn on DDC/CI on your monitor
 
-BrightTimer changes the brightness through DDC/CI, which lets software control the monitor's hardware. **A monitor ignores these commands while DDC/CI is off**, and a monitor without DDC/CI won't work.
+DDC/CI lets software control the monitor's hardware. **A monitor ignores BrightTimer while DDC/CI is off.**
 
 1. Open the menu with the buttons on the monitor itself.
 2. Find **DDC/CI**. On Dell monitors it's usually under **Others**. On other brands, look under **System**, **Setup** or **Menu Settings**.
@@ -97,17 +95,17 @@ Click the sun icon and drag the slider. It moves in steps of 5%, and your monito
 
 <img src="docs/images/auto-schedule-on.png" width="300" alt="BrightTimer controls with Auto Schedule on, showing 50% at 8:00 AM, 90% at 12:00 PM, 5% at 5:00 PM and a 15-minute gradual change">
 
-Each brightness lasts until the next time in the list. In the picture, the monitor stays at 50% through the morning, goes up to 90% at noon and drops to 5% at 5:00 PM. Changes are saved as you make them.
+Each brightness lasts until the next time in the list. In the picture, the monitor stays at 50% until it goes up to 90% at noon. Changes are saved as you make them.
 
 A gradual change starts at the time you set, and it works for both dimming and brightening. With 25% at 8:00 PM and 15 minutes, the monitor starts dimming at 8:00 PM and reaches 25% at 8:15 PM. If the next time comes sooner, the change finishes by then.
 
-**To pause the schedule,** move the main slider. Choose **Resume Auto Schedule** to go back to it. **To stop it,** turn off **Auto Schedule**. The brightness stays where it is, and your times are kept.
+**To pause the schedule,** move the main slider. It resumes when you choose **Resume Auto Schedule** or your Mac wakes from sleep. **To stop it,** turn off **Auto Schedule**. The brightness stays where it is.
 
 ### Step 6: Or match your Mac's brightness
 
 1. In **System Settings > Displays**, choose the built-in display and turn on **Automatically adjust brightness**.
 2. Keep the lid open. BrightTimer can't read the screen while it's closed, so your monitors stay as they are until you open it.
-3. Turn on **Match Mac Brightness**. Your monitors go to the same percentage as the Mac's screen. This turns off **Auto Schedule** but keeps your times.
+3. Turn on **Match Mac Brightness**. Your monitors go to the same percentage as the Mac's screen.
 4. If your monitors look too bright or too dim next to the Mac, move the slider. BrightTimer remembers the difference and keeps following.
 
 Your monitors follow almost instantly, also when you change the Mac's brightness with its keys.
@@ -119,10 +117,9 @@ Turn on **Open at Login**, next to **Auto Schedule**. Otherwise, open BrightTime
 ## Good to know
 
 - **Keep it running:** the schedule only works while the app is open. If you quit, the monitor stays at its last brightness.
-- **After sleep:** you don't need to do anything. The app goes back to the schedule when your Mac wakes, even if you had moved the slider.
 - **What is saved:** your schedule, the **Change gradually** settings, the **Auto Schedule** and **Match Mac Brightness** switches, the difference you chose and the last brightness. If Auto Schedule is on when the app opens, it sets the brightness to the schedule.
 - **Quit:** choose **Quit**, or press **Cmd + Q** while the controls are open.
-- **Several monitors:** all external monitors get the same percentage, which can look different on each model. Your Mac's built-in display isn't changed.
+- **Several monitors:** the same percentage can look different on each model. Your Mac's built-in display isn't changed.
 - **macOS updates:** Match Mac Brightness reads the built-in screen through a part of macOS that Apple doesn't document, so an update could stop it working. The slider and schedule don't depend on it.
 - **Monitor buttons:** the app doesn't notice brightness changes made on the monitor itself, so the slider can show a different value.
 
