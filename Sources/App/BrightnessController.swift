@@ -6,8 +6,25 @@ final class BrightnessController: ObservableObject {
     @Published var manualOverride = false
     @Published private(set) var problem: MonitorProblem?
     @Published var autoScheduleEnabled: Bool {
-        didSet { store.saveAutoScheduleEnabled(autoScheduleEnabled) }
+        didSet {
+            store.saveAutoScheduleEnabled(autoScheduleEnabled)
+            if autoScheduleEnabled { matchesMac = false }
+        }
     }
+    /// Follows the built-in display. Only this or the schedule can be on.
+    @Published var matchesMac: Bool {
+        didSet {
+            guard matchesMac != oldValue else { return }
+            store.saveMatchesMac(matchesMac)
+            if matchesMac {
+                autoScheduleEnabled = false
+                macOffset = nil
+            }
+            updateMatching()
+        }
+    }
+    /// The built-in display's level, or nil if it can't be read.
+    @Published private(set) var macLevel: Double?
     @Published var rules: [ScheduleRule] {
         didSet { if rules != oldValue { store.save(rules) } }
     }
@@ -26,23 +43,34 @@ final class BrightnessController: ObservableObject {
     private var needsResend = false
     private var retryDate = Date.distantPast
     private var subscriptions: Set<AnyCancellable> = []
+    private let readMacLevel: () -> Double?
+    private var matchTimer: AnyCancellable?
+    /// How much brighter the monitors are than the built-in display. When nil, the next reading sets it.
+    private var macOffset: Double? {
+        didSet { if macOffset != oldValue { store.saveMacOffset(macOffset) } }
+    }
 
     init(
         store: ScheduleStore = ScheduleStore(),
         monitor: MonitorCommandRunner = MonitorCommandRunner(),
         connectedMonitors: @escaping () -> [ExternalMonitor] = ExternalMonitor.connected,
+        readMacLevel: @escaping () -> Double? = BuiltInDisplay.brightness,
         now: @escaping () -> Date = Date.init
     ) {
+        self.readMacLevel = readMacLevel
         self.store = store
         self.monitor = monitor
         self.connectedMonitors = connectedMonitors
         self.now = now
         brightness = Double(store.loadLastBrightness())
-        autoScheduleEnabled = store.loadAutoScheduleEnabled()
+        matchesMac = store.loadMatchesMac()
+        autoScheduleEnabled = store.loadAutoScheduleEnabled() && !store.loadMatchesMac()
+        macOffset = store.loadMacOffset()
         rules = store.loadRules()
         changesGradually = store.loadChangesGradually()
         gradualMinutes = store.loadGradualMinutes()
         evaluateSchedule()
+        updateMatching()
 
         // Check often enough for gradual changes to look smooth
         Timer.publish(every: 5, tolerance: 1, on: .main, in: .common)
@@ -84,9 +112,52 @@ final class BrightnessController: ObservableObject {
     /// monitor follows the slider whether it is moved by mouse, keyboard or VoiceOver.
     func setManually(_ value: Double) {
         guard value != brightness else { return }
-        manualOverride = true
+        if matchesMac {
+            // Keep following, with the difference the person just chose.
+            macLevel = readMacLevel()
+            macOffset = macLevel.map { value - $0 }
+        } else {
+            manualOverride = true
+        }
         brightness = value
         applyBrightness(Int(value))
+    }
+
+    /// Reads the built-in display every second, but only while matching is on.
+    private func updateMatching() {
+        guard matchesMac else {
+            matchTimer = nil
+            macLevel = nil
+            return
+        }
+        matchTimer = Timer.publish(every: 1, tolerance: 0.2, on: .main, in: .common)
+            .autoconnect()
+            .sink { [weak self] _ in self?.followMac() }
+        followMac()
+    }
+
+    /// Moves the monitors part of the way to the built-in display's level, so sudden changes look smooth.
+    /// If the level can't be read, for example with the lid closed, the monitors stay as they are.
+    func followMac() {
+        guard matchesMac else { return }
+        guard let reading = readMacLevel() else {
+            if macLevel != nil { macLevel = nil }
+            return
+        }
+        // Ignore tiny changes, so the monitors aren't sent commands all the time.
+        let level = macLevel.flatMap { abs(reading - $0) < 1 ? $0 : nil } ?? reading
+        if macLevel != level { macLevel = level }
+
+        let offset = macOffset ?? brightness - level
+        macOffset = offset
+        let target = Int(min(max(level + offset, 0), 100).rounded())
+        let current = Int(brightness)
+        let distance = target - current
+        let next = abs(distance) <= 3 ? target : current + distance / 2
+        if next != current || lastRequested != next {
+            brightness = Double(next)
+            applyBrightness(next)
+        }
     }
 
     func resumeSchedule() {
