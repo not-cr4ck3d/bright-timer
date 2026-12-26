@@ -1,6 +1,6 @@
 #!/bin/bash
-# Builds a test copy of the app without Xcode, for this Mac only. It reuses the icon and m1ddc
-# from the BrightTimer in Applications, which isn't changed.
+# Builds a test copy of the app without Xcode, for this Mac only. It reuses the icon from the
+# BrightTimer in Applications, which isn't changed.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -29,7 +29,8 @@ mkdir -p "$folder"
 ditto "$installed" "$app"
 cp "$work/BrightTimer" "$app/Contents/MacOS/BrightTimer"
 plutil -replace CFBundleShortVersionString -string "$version" "$app/Contents/Info.plist"
-codesign --force --sign - "$app"
+scripts/build-m1ddc.sh "$app/Contents"
+codesign --force --options runtime --sign - "$app"
 codesign --verify --deep --strict "$app"
 
 echo "Built BrightTimer $version in \"$folder\"."
