@@ -6,7 +6,7 @@ A small, open-source macOS menu bar app that controls your external monitors' ha
 
 ## The problem
 
-On many external monitors, the Mac's brightness keys don't change the backlight. You have to use the buttons and menu on the monitor itself. A level that suits daytime is often too bright at night, so you do this again every day, on each monitor. Apps that only darken the picture leave the backlight as bright as before.
+On many external monitors, the Mac's brightness keys don't change the backlight. You have to use the buttons and menu on the monitor itself, and with multiple monitors and variable sunlight in the room, this becomes gnarly. A level that suits daytime is often too bright at night, so you do this again every day, on each monitor. Apps that only darken the picture leave the backlight as bright as before.
 
 Daylight makes one fixed level even harder to get right. At 8:00 AM the sun may only just be up, so a bright monitor is too much. The light usually peaks around the middle of the day, then fades towards the evening. Sunrise also moves with the seasons, and the clock jumps by an hour when daylight saving time starts or ends.
 
@@ -45,6 +45,19 @@ Your monitors follow the times and levels you choose, separately from your Mac's
 ### Match Mac Brightness: the light in the room
 
 Your monitors follow your MacBook's screen, which macOS can adjust to the light in the room. Choose this if the light changes a lot, or you don't want to set times. It follows the real light, so there's nothing to change with the seasons. The lid must be open, and **Automatically adjust brightness** must be on in macOS.
+
+## What it costs to run
+
+BrightTimer is free, and it uses little of your Mac while it's open:
+
+| | BrightTimer 0.2.0 |
+|---|---|
+| Price | Free |
+| Memory (RAM) | About 40 MB |
+| Processor | About 12 seconds of CPU time in 12 hours |
+| Disk space | Less than 1 MB |
+
+These were measured on one Mac with an M4 chip and macOS 27.3, after the app had been open for about 12 hours. With both automatic modes off, it used no measurable CPU time over a minute. Your numbers will vary with your Mac and the mode you use. To check yours, open **Activity Monitor** and search for BrightTimer.
 
 ## Step-by-step guide
 
