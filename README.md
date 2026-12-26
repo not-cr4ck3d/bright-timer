@@ -26,19 +26,13 @@ This is an early version.
 
 Only one of these can be on at a time. You can switch whenever you like, and your curve is kept.
 
-### Auto Schedule: your own times
+### Auto Schedule: your own curve
 
-Your monitors follow a curve through the times and levels you choose, separately from your Mac's screen. Choose this if you use your MacBook with the lid closed, or want the same levels every day. For example:
+Your monitors follow a smooth curve that you draw on a graph of the day, from midnight to midnight and from 0 to 100%. Right-click to add a point, then drag it to the time and level you want. Choose this if you use your MacBook with the lid closed, or want the same levels every day.
 
-| Time | Brightness | Why |
-|---|---|---|
-| 8:00 AM | 50% | A gentle start |
-| 12:00 PM | 90% | Around the brightest part of the day |
-| 5:00 PM | 5% | Dim for the evening |
+The curve in the [picture at the top](#brighttimer) stays under 10% overnight, rises through the morning to almost 60% in the early afternoon, and is back under 15% by the evening. [Step 5](#step-5-set-your-schedule) shows how to shape your own.
 
-Add more points to shape the curve, such as 70% at 10:00 AM.
-
-**The times follow the clock, not the sun.** 8:00 AM stays 8:00 AM when daylight saving time starts or ends, and BrightTimer doesn't know when the sun rises where you are. You may want to adjust your times as the seasons change.
+**The curve follows the clock, not the sun.** A point at 8:00 AM stays at 8:00 AM when daylight saving time starts or ends, and BrightTimer doesn't know when the sun rises where you are. You may want to move your points as the seasons change.
 
 ### Match Mac Brightness: the light in the room
 
@@ -55,6 +49,18 @@ Your monitors follow your MacBook's screen, which macOS can adjust to the light 
 | Disk space | Less than 1 MB |
 
 These were measured on one Mac with an M4 chip and macOS 27.3, after the app had been open for about 12 hours. With both automatic modes off, it used no measurable CPU time over a minute. Your numbers will vary with your Mac and the mode you use. To check yours, open **Activity Monitor** and search for BrightTimer.
+
+## Ask your agent to set it up
+
+If you use an AI agent that can run commands on your Mac, paste this:
+
+```text
+Set up BrightTimer on my Mac by following https://raw.githubusercontent.com/not-cr4ck3d/bright-timer/main/skills/setup-brighttimer/SKILL.md
+```
+
+It installs the app, checks your monitor and sets the schedule you ask for. You still turn on DDC/CI on the monitor and approve the app yourself. The instructions are also an [agent skill](skills/setup-brighttimer) that you can read first or add to your agent.
+
+To do it yourself, follow the guide below.
 
 ## Step-by-step guide
 
