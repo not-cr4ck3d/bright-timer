@@ -71,7 +71,7 @@ DDC/CI lets software control the monitor's hardware. **A monitor ignores BrightT
 
 ### Step 2: Install BrightTimer
 
-1. Download `BrightTimer.dmg` from the [releases page](https://github.com/not-cr4ck3d/bright-timer/releases). The repository is private, so you need access to it.
+1. Download `BrightTimer.dmg` from the [releases page](https://github.com/not-cr4ck3d/bright-timer/releases).
 2. Open it and drag **BrightTimer** to **Applications**.
 
 **Intel Macs only:** also run `brew install ddcctl` with [Homebrew](https://brew.sh). This version hasn't been tested on an Intel Mac.
