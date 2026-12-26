@@ -17,7 +17,7 @@ BrightTimer changes the backlight itself. You choose the times and levels once, 
 - **Wake catch-up:** rechecks the schedule as soon as your Mac wakes from sleep.
 - **Manual override:** moving the slider pauses the schedule until you choose **Resume Auto Schedule** or your Mac wakes from sleep.
 
-This is an early version. It sends brightness commands through a Homebrew command-line tool.
+This is an early version. On Apple Silicon Macs, the app is the only thing you install. Intel Macs also need a command-line tool from Homebrew.
 
 ## Step-by-step guide
 
@@ -31,27 +31,7 @@ BrightTimer changes the brightness through DDC/CI, which lets software control t
 2. Find **DDC/CI**. On Dell monitors it's usually under **Others**. On other brands, look under **System**, **Setup** or **Menu Settings**.
 3. Set it to **On**.
 
-### Step 2: Install the command-line tool
-
-Use [Homebrew](https://brew.sh) to install the tool for your Mac's chip:
-
-```bash
-# Apple Silicon
-brew install m1ddc
-
-# Intel
-brew install ddcctl
-```
-
-On Apple Silicon, check that your monitor responds. This prints its current brightness as a number:
-
-```bash
-m1ddc get luminance
-```
-
-If it doesn't and the monitor is connected to the built-in HDMI port, try a USB-C to DisplayPort or USB-C to HDMI cable.
-
-### Step 3: Install BrightTimer
+### Step 2: Install BrightTimer
 
 There is no release to download yet, so build the app from source. You need Xcode 16 or later. Use Xcode 26 or later for the Liquid Glass look on macOS 26 and later.
 
@@ -64,19 +44,21 @@ cp -R build/Release/BrightTimer.app /Applications/
 
 From the first release, you'll be able to download `BrightTimer.dmg` from the [releases page](https://github.com/not-cr4ck3d/bright-timer/releases) and drag **BrightTimer** to **Applications** instead.
 
-### Step 4: Open the app
+**Intel Macs only:** also run `brew install ddcctl` with [Homebrew](https://brew.sh). This version hasn't been tested on an Intel Mac.
+
+### Step 3: Open the app
 
 Press **Cmd + Space**, type **BrightTimer** and press **Return**. A sun icon appears at the top right of the menu bar. The app has no Dock icon.
 
 If you downloaded the app, macOS blocks it the first time because it isn't notarized by Apple. To allow it, open **System Settings > Privacy & Security** and choose **Open Anyway**.
 
-### Step 5: Set the brightness
+### Step 4: Set the brightness
 
 Click the sun icon and drag the slider. It moves in steps of 5%, and your monitor should change. If it doesn't, see [Troubleshooting](#troubleshooting).
 
 <img src="docs/images/auto-schedule-off.png" width="300" alt="BrightTimer controls with Auto Schedule off and brightness at 5%">
 
-### Step 6: Set your schedule
+### Step 5: Set your schedule
 
 1. Turn on **Auto Schedule**. Your times appear, along with the next change.
 2. For each row, set a time and drag its slider to the brightness you want.
@@ -91,7 +73,7 @@ A gradual change starts at the time you set, and it works for both dimming and b
 
 **To pause the schedule,** move the main slider. Choose **Resume Auto Schedule** to go back to it. **To stop it,** turn off **Auto Schedule**. The brightness stays where it is, and your times are kept.
 
-### Step 7: Start it with your Mac
+### Step 6: Start it with your Mac
 
 Turn on **Open at Login**, next to **Auto Schedule**. Otherwise, open BrightTimer again after each restart.
 
@@ -106,12 +88,12 @@ Turn on **Open at Login**, next to **Auto Schedule**. Otherwise, open BrightTime
 
 ## Troubleshooting
 
-- **The brightness doesn't change:** look for a message in the controls. It tells you if no monitor is connected, the command-line tool is missing or a monitor doesn't respond. Check that DDC/CI is on in the monitor's own menu. Some monitors also lock their brightness in HDR or dynamic contrast modes.
+- **The brightness doesn't change:** look for a message in the controls. It tells you if no monitor is connected or a monitor doesn't respond. Check that DDC/CI is on in the monitor's own menu. If the monitor is connected to the Mac's built-in HDMI port, try a USB-C to DisplayPort or USB-C to HDMI cable. Some monitors also lock their brightness in HDR or dynamic contrast modes.
 - **The sun icon is missing:** the notch on a MacBook can hide it when the menu bar is full. Open BrightTimer from Spotlight again, and its controls appear in a window.
 
 ## Work on the code
 
-Open `BrightTimer.xcodeproj` in Xcode and press **Cmd + R**. App Sandbox is off on purpose, because a sandboxed app can't run the command-line tools.
+Open `BrightTimer.xcodeproj` in Xcode and press **Cmd + R**. App Sandbox is off on purpose, because a sandboxed app can't control the monitor this way. The Xcode build runs `scripts/build-m1ddc.sh` to add m1ddc to the app.
 
 ## Releases
 
@@ -124,14 +106,12 @@ git push origin v0.1.0
 
 ## Roadmap
 
-- [ ] Replace the command-line tools with native `IOAVService` I2C calls, so Homebrew isn't needed.
+- [ ] Support Intel Macs without Homebrew.
 - [ ] Set a different brightness for each monitor.
 
 ## Credits
 
-BrightTimer uses [m1ddc](https://github.com/waydabber/m1ddc) by waydabber (MIT License) to talk to the monitor on Apple Silicon Macs.
-
-You install it separately with Homebrew. BrightTimer runs it as a command-line tool and doesn't include its code.
+BrightTimer includes [m1ddc](https://github.com/waydabber/m1ddc) by waydabber, which talks to the monitor on Apple Silicon Macs. It's used under the MIT License. Its unmodified source and license are in [Vendor/m1ddc](Vendor/m1ddc), and the license is also inside the app.
 
 ## License
 
