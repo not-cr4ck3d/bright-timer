@@ -11,8 +11,7 @@ On many external monitors, the Mac's brightness keys don't change the backlight.
 ## Features
 
 - **Hardware backlight control:** sets each monitor's own brightness instead of applying a software color overlay.
-- **Auto Schedule:** sets the brightness at the times you choose. It starts with 80% at 8 AM and 25% at 8 PM.
-- **Gradual changes:** moves to the new brightness over 15 minutes, or any length from 5 to 60 minutes.
+- **Auto Schedule:** follows a smooth brightness curve that you shape on a graph of the day.
 - **Match Mac Brightness:** follows your MacBook's screen, including its automatic brightness, instead of a schedule.
 - **All external monitors:** sets every connected external monitor to the same level.
 - **Wake catch-up:** rechecks the schedule as soon as your Mac wakes from sleep.
@@ -22,11 +21,11 @@ This is an early version.
 
 ## Choose how it adjusts
 
-Only one of these can be on at a time. You can switch whenever you like, and your times are kept.
+Only one of these can be on at a time. You can switch whenever you like, and your curve is kept.
 
 ### Auto Schedule: your own times
 
-Your monitors follow the times and levels you choose, separately from your Mac's screen. Choose this if you use your MacBook with the lid closed, or want the same levels every day. For example:
+Your monitors follow a curve through the times and levels you choose, separately from your Mac's screen. Choose this if you use your MacBook with the lid closed, or want the same levels every day. For example:
 
 | Time | Brightness | Why |
 |---|---|---|
@@ -34,7 +33,7 @@ Your monitors follow the times and levels you choose, separately from your Mac's
 | 12:00 PM | 90% | Around the brightest part of the day |
 | 5:00 PM | 5% | Dim for the evening |
 
-Add more times for a smoother curve, such as 70% at 10:00 AM.
+Add more points to shape the curve, such as 70% at 10:00 AM.
 
 **The times follow the clock, not the sun.** 8:00 AM stays 8:00 AM when daylight saving time starts or ends, and BrightTimer doesn't know when the sun rises where you are. You may want to adjust your times as the seasons change.
 
@@ -85,16 +84,16 @@ Click the sun icon and drag the slider. It moves in steps of 5%, and your monito
 
 ### Step 5: Set your schedule
 
-1. Turn on **Auto Schedule**. Your times appear, along with the next change.
-2. For each row, set a time and drag its slider to the brightness you want.
-3. Choose **Add Time** for another change during the day, or the trash icon to remove one.
-4. Choose how long **Change gradually** takes, or turn it off to change at once.
+Turn on **Auto Schedule** to see the graph. Time runs from midnight to midnight, and brightness goes from 0 to 100%. The dotted line marks the current time.
 
-<img src="docs/images/auto-schedule-on.png" width="300" alt="BrightTimer controls with Auto Schedule on, showing 50% at 8:00 AM, 90% at 12:00 PM, 5% at 5:00 PM and a 15-minute gradual change">
+- **Add a point:** right-click an empty spot, or double-click it.
+- **Move a point:** drag it. Points snap to 5 minutes and 1%.
+- **Remove a point:** right-click it. The last one always stays.
+- **Check a time:** hover over the graph to see the time and brightness.
 
-Each brightness lasts until the next time in the list. In the picture, the monitor stays at 50% until it goes up to 90% at noon. Changes are saved as you make them.
+<img src="docs/images/auto-schedule-on.png" width="360" alt="BrightTimer controls with Auto Schedule on, showing a brightness curve through 5% at 7:00 AM, 50% at 8:00 AM, 90% at 12:00 PM and 5% at 5:00 PM">
 
-A gradual change starts at the time you set, and it works for both dimming and brightening. With 25% at 8:00 PM and 15 minutes, the monitor starts dimming at 8:00 PM and reaches 25% at 8:15 PM. If the next time comes sooner, the change finishes by then.
+The brightness changes smoothly from each point to the next, and from the last point round to the first. To hold a level, add a second point with the same brightness. In the picture, 5% at both 5:00 PM and 7:00 AM keeps the night dim. Changes are saved as you make them.
 
 **To pause the schedule,** move the main slider. It resumes when you choose **Resume Auto Schedule** or your Mac wakes from sleep. **To stop it,** turn off **Auto Schedule**. The brightness stays where it is.
 
@@ -114,7 +113,7 @@ Turn on **Open at Login**, next to **Auto Schedule**. Otherwise, open BrightTime
 ## Good to know
 
 - **Keep it running:** the schedule only works while the app is open. If you quit, the monitor stays at its last brightness.
-- **What is saved:** your schedule, the **Change gradually** settings, the **Auto Schedule** and **Match Mac Brightness** switches, the difference you chose and the last brightness. If Auto Schedule is on when the app opens, it sets the brightness to the schedule.
+- **What is saved:** your curve, the **Auto Schedule** and **Match Mac Brightness** switches, the difference you chose and the last brightness. If Auto Schedule is on when the app opens, it sets the brightness to the schedule.
 - **Quit:** choose **Quit**, or press **Cmd + Q** while the controls are open.
 - **Several monitors:** the same percentage can look different on each model. Your Mac's built-in display isn't changed.
 - **macOS updates:** Match Mac Brightness reads the built-in screen through a part of macOS that Apple doesn't document, so an update could stop it working. The slider and schedule don't depend on it.
@@ -136,15 +135,15 @@ xcodebuild -project BrightTimer.xcodeproj -target BrightTimer -configuration Rel
 cp -R build/Release/BrightTimer.app /Applications/
 ```
 
-To work on the code, open `BrightTimer.xcodeproj` in Xcode and press **Cmd + R**. App Sandbox is off on purpose, because a sandboxed app can't control the monitor this way. The Xcode build runs `scripts/build-m1ddc.sh` to add m1ddc to the app.
+To work on the code, open `BrightTimer.xcodeproj` in Xcode and press **Cmd + R**. App Sandbox is off on purpose, because a sandboxed app can't control the monitor this way. The Xcode build runs `scripts/build-m1ddc.sh` to add m1ddc to the app. Run the checks with `scripts/test.sh`.
 
 ## Releases
 
 Pushing a version tag builds `BrightTimer.dmg` and attaches it to a GitHub release:
 
 ```bash
-git tag v0.3.0
-git push origin v0.3.0
+git tag v0.4.0
+git push origin v0.4.0
 ```
 
 ## Roadmap

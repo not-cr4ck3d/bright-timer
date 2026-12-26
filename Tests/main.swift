@@ -279,6 +279,36 @@ if CommandLine.arguments.count > 1 {
     }
 }
 
+// The picture for the README, at twice the size. A stand-in monitor and tool keep the warning away.
+if CommandLine.arguments.count > 1 {
+    store.save(day)
+    let controller = BrightnessController(
+        store: store,
+        monitor: MonitorCommandRunner(tools: [MonitorTool(path: "/usr/bin/true") { _, _ in [] }]),
+        connectedMonitors: { [ExternalMonitor(id: "test", name: "Test", position: 1)] },
+        readMacLevel: { nil }
+    )
+    controller.autoScheduleEnabled = true
+    controller.resumeSchedule()
+    window.appearance = NSAppearance(named: .aqua)
+    let hosting = NSHostingView(rootView: MenuBarView(controller: controller)
+        .background(Color(nsColor: .windowBackgroundColor))
+        .environment(\.controlActiveState, .key))
+    window.contentView = hosting
+    window.setContentSize(hosting.fittingSize)
+    hosting.layoutSubtreeIfNeeded()
+    RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+    let size = hosting.bounds.size
+    let image = NSBitmapImageRep(
+        bitmapDataPlanes: nil, pixelsWide: Int(size.width * 2), pixelsHigh: Int(size.height * 2), bitsPerSample: 8,
+        samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+    )!
+    image.size = size
+    hosting.cacheDisplay(in: hosting.bounds, to: image)
+    try! image.representation(using: .png, properties: [:])!
+        .write(to: URL(fileURLWithPath: CommandLine.arguments[1]).appendingPathComponent("readme.png"))
+}
+
 settings.removePersistentDomain(forName: suite)
 print(failures == 0 ? "All \(checks) checks passed" : "\(failures) of \(checks) checks failed")
 exit(failures == 0 ? 0 : 1)
