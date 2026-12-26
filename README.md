@@ -33,16 +33,8 @@ BrightTimer changes the brightness through DDC/CI, which lets software control t
 
 ### Step 2: Install BrightTimer
 
-There is no release to download yet, so build the app from source. You need Xcode 16 or later. Use Xcode 26 or later for the Liquid Glass look on macOS 26 and later.
-
-```bash
-git clone https://github.com/not-cr4ck3d/bright-timer.git
-cd bright-timer
-xcodebuild -project BrightTimer.xcodeproj -target BrightTimer -configuration Release SYMROOT="$PWD/build" build
-cp -R build/Release/BrightTimer.app /Applications/
-```
-
-From the first release, you'll be able to download `BrightTimer.dmg` from the [releases page](https://github.com/not-cr4ck3d/bright-timer/releases) and drag **BrightTimer** to **Applications** instead.
+1. Download `BrightTimer.dmg` from the [releases page](https://github.com/not-cr4ck3d/bright-timer/releases). The repository is private, so you need access to it.
+2. Open it and drag **BrightTimer** to **Applications**.
 
 **Intel Macs only:** also run `brew install ddcctl` with [Homebrew](https://brew.sh). This version hasn't been tested on an Intel Mac.
 
@@ -50,7 +42,7 @@ From the first release, you'll be able to download `BrightTimer.dmg` from the [r
 
 Press **Cmd + Space**, type **BrightTimer** and press **Return**. A sun icon appears at the top right of the menu bar. The app has no Dock icon.
 
-If you downloaded the app, macOS blocks it the first time because it isn't notarized by Apple. To allow it, open **System Settings > Privacy & Security** and choose **Open Anyway**.
+macOS blocks the app the first time because it isn't notarized by Apple. To allow it, open **System Settings > Privacy & Security** and choose **Open Anyway**.
 
 ### Step 4: Set the brightness
 
@@ -91,17 +83,26 @@ Turn on **Open at Login**, next to **Auto Schedule**. Otherwise, open BrightTime
 - **The brightness doesn't change:** look for a message in the controls. It tells you if no monitor is connected or a monitor doesn't respond. Check that DDC/CI is on in the monitor's own menu. If the monitor is connected to the Mac's built-in HDMI port, try a USB-C to DisplayPort or USB-C to HDMI cable. Some monitors also lock their brightness in HDR or dynamic contrast modes.
 - **The sun icon is missing:** the notch on a MacBook can hide it when the menu bar is full. Open BrightTimer from Spotlight again, and its controls appear in a window.
 
-## Work on the code
+## Build from source
 
-Open `BrightTimer.xcodeproj` in Xcode and press **Cmd + R**. App Sandbox is off on purpose, because a sandboxed app can't control the monitor this way. The Xcode build runs `scripts/build-m1ddc.sh` to add m1ddc to the app.
+You need Xcode 16 or later. Use Xcode 26 or later for the Liquid Glass look on macOS 26 and later.
+
+```bash
+git clone https://github.com/not-cr4ck3d/bright-timer.git
+cd bright-timer
+xcodebuild -project BrightTimer.xcodeproj -target BrightTimer -configuration Release SYMROOT="$PWD/build" build
+cp -R build/Release/BrightTimer.app /Applications/
+```
+
+To work on the code, open `BrightTimer.xcodeproj` in Xcode and press **Cmd + R**. App Sandbox is off on purpose, because a sandboxed app can't control the monitor this way. The Xcode build runs `scripts/build-m1ddc.sh` to add m1ddc to the app.
 
 ## Releases
 
 Pushing a version tag builds `BrightTimer.dmg` and attaches it to a GitHub release:
 
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.2.0
+git push origin v0.2.0
 ```
 
 ## Roadmap
