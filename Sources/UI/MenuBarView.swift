@@ -4,7 +4,6 @@ import SwiftUI
 struct MenuBarView: View {
     @ObservedObject var controller: BrightnessController
     @StateObject private var loginItem = LoginItem()
-    @State private var isEditingSchedule = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -26,10 +25,21 @@ struct MenuBarView: View {
 
             Divider()
 
-            Toggle("Auto-Timer", isOn: $controller.autoTimerEnabled)
-                .onChange(of: controller.autoTimerEnabled) { _, enabled in
-                    if enabled { controller.resumeSchedule() }
-                }
+            HStack {
+                Toggle("Auto-Timer", isOn: $controller.autoTimerEnabled)
+                    .onChange(of: controller.autoTimerEnabled) { _, enabled in
+                        if enabled { controller.resumeSchedule() }
+                    }
+                Spacer()
+                Toggle("Open at Login", isOn: Binding(get: { loginItem.isEnabled }, set: loginItem.setEnabled))
+            }
+
+            if let message = loginItem.message {
+                Text(message)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
             if controller.autoTimerEnabled {
                 if controller.manualOverride {
@@ -41,27 +51,11 @@ struct MenuBarView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-            }
 
-            if isEditingSchedule {
                 ScheduleEditorView(controller: controller)
             }
 
-            Button(isEditingSchedule ? "Done" : "Edit Schedule") {
-                if isEditingSchedule { controller.sortRules() }
-                isEditingSchedule.toggle()
-            }
-
             Divider()
-
-            Toggle("Open at Login", isOn: Binding(get: { loginItem.isEnabled }, set: loginItem.setEnabled))
-
-            if let message = loginItem.message {
-                Text(message)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
 
             Button("Quit") {
                 NSApplication.shared.terminate(nil)
@@ -72,6 +66,7 @@ struct MenuBarView: View {
         .frame(width: 300)
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
             loginItem.refresh()
+            controller.sortRules()
         }
     }
 

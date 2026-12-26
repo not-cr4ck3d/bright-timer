@@ -2,7 +2,7 @@ import AppKit
 import Combine
 
 final class BrightnessController: ObservableObject {
-    @Published var brightness: Double = 70
+    @Published var brightness: Double
     @Published var manualOverride = false
     @Published private(set) var problem: MonitorProblem?
     @Published var autoTimerEnabled: Bool {
@@ -37,6 +37,7 @@ final class BrightnessController: ObservableObject {
         self.monitor = monitor
         self.connectedMonitors = connectedMonitors
         self.now = now
+        brightness = Double(store.loadLastBrightness())
         autoTimerEnabled = store.loadAutoTimerEnabled()
         rules = store.loadRules()
         changesGradually = store.loadChangesGradually()
@@ -112,6 +113,7 @@ final class BrightnessController: ObservableObject {
 
     func applyBrightness(_ value: Int) {
         lastRequested = value
+        store.saveLastBrightness(value)
         let monitors = connectedMonitors()
         guard !monitors.isEmpty else {
             // Connecting a monitor triggers a resend, so there is nothing to retry until then.
@@ -137,6 +139,7 @@ final class BrightnessController: ObservableObject {
               let level = ScheduleRule.active(at: minute, in: rules)?.brightness
         else { return }
         rules.append(ScheduleRule(minute: minute, brightness: level))
+        sortRules()
         evaluateSchedule()
     }
 
@@ -146,6 +149,7 @@ final class BrightnessController: ObservableObject {
         evaluateSchedule()
     }
 
+    /// Puts the times in order. Not done while a time is being edited, so rows don't move under the pointer.
     func sortRules() {
         rules.sort { $0.minute < $1.minute }
     }

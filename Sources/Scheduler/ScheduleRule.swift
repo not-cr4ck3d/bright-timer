@@ -107,6 +107,7 @@ struct ScheduleStore {
     private let autoTimerKey = "autoTimerEnabled"
     private let gradualKey = "changesGradually"
     private let gradualMinutesKey = "gradualMinutes"
+    private let lastBrightnessKey = "lastBrightness"
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -142,6 +143,16 @@ struct ScheduleStore {
 
     func saveGradualMinutes(_ minutes: Int) {
         defaults.set(minutes, forKey: gradualMinutesKey)
+    }
+
+    /// The last level that was set, shown at launch when the schedule is off.
+    func loadLastBrightness() -> Int {
+        let level = defaults.object(forKey: lastBrightnessKey) as? Int ?? 70
+        return (0...100).contains(level) ? level : 70
+    }
+
+    func saveLastBrightness(_ level: Int) {
+        defaults.set(level, forKey: lastBrightnessKey)
     }
 
     func loadAutoTimerEnabled() -> Bool {
