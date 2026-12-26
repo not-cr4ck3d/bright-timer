@@ -37,9 +37,13 @@ The curve in the [picture at the top](#brighttimer) stays under 10% overnight, r
 
 Your monitors follow your MacBook's screen, which macOS can adjust to the light in the room. Choose this if the light changes a lot, or you don't want to set times. It follows the real light, so there's nothing to change with the seasons.
 
-## What it costs to run
+## Download the app
 
-**Free and OSS.** BrightTimer uses few of your Mac's resources while it's open:
+**[Download BrightTimer.dmg](https://github.com/not-cr4ck3d/bright-timer/releases/latest/download/BrightTimer.dmg)** (free and OSS, for macOS 14 or later)
+
+Open it and drag **BrightTimer** to **Applications**. macOS blocks it the first time because it isn't notarized by Apple. [Step 3 of the guide](docs/guide.md#step-3-open-the-app) shows how to allow it.
+
+BrightTimer is small and uses few of your Mac's resources while it's open:
 
 | | BrightTimer 0.2.0 |
 |---|---|
@@ -63,7 +67,7 @@ To do it yourself, follow the [step-by-step guide](docs/guide.md).
 
 ## Step-by-step guide
 
-You need macOS 14 or later and an external monitor that supports DDC/CI. Download `BrightTimer.dmg` from the [releases page](https://github.com/not-cr4ck3d/bright-timer/releases), then follow the guide:
+You need macOS 14 or later and an external monitor that supports DDC/CI. [Download the app](#download-the-app), then follow the guide:
 
 **[Open the step-by-step guide](docs/guide.md)**
 
