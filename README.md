@@ -72,10 +72,10 @@ On a MacBook, your monitors can follow the built-in screen instead of a schedule
 
 1. In **System Settings > Displays**, choose the built-in display and turn on **Automatically adjust brightness**.
 2. Keep the lid open. BrightTimer can't read the screen while it's closed, so your monitors stay as they are until you open it.
-3. Turn on **Match Mac Brightness**. This turns off **Auto Schedule** but keeps your times.
+3. Turn on **Match Mac Brightness**. Your monitors go to the same percentage as the Mac's screen. This turns off **Auto Schedule** but keeps your times.
 4. If your monitors look too bright or too dim next to the Mac, move the slider. BrightTimer remembers the difference and keeps following.
 
-Your monitors also follow when you change the Mac's brightness with its keys. Large changes take a few seconds, so they look smooth.
+Your monitors follow almost instantly, also when you change the Mac's brightness with its keys.
 
 ### Step 7: Start it with your Mac
 
