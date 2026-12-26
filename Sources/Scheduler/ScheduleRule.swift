@@ -104,7 +104,7 @@ struct ScheduleStore {
 
     private let defaults: UserDefaults
     private let rulesKey = "scheduleRules"
-    private let autoTimerKey = "autoTimerEnabled"
+    private let autoScheduleKey = "autoTimerEnabled" // The name used by earlier versions
     private let gradualKey = "changesGradually"
     private let gradualMinutesKey = "gradualMinutes"
     private let lastBrightnessKey = "lastBrightness"
@@ -155,11 +155,11 @@ struct ScheduleStore {
         defaults.set(level, forKey: lastBrightnessKey)
     }
 
-    func loadAutoTimerEnabled() -> Bool {
-        defaults.object(forKey: autoTimerKey) as? Bool ?? true
+    func loadAutoScheduleEnabled() -> Bool {
+        defaults.object(forKey: autoScheduleKey) as? Bool ?? true
     }
 
-    func saveAutoTimerEnabled(_ enabled: Bool) {
-        defaults.set(enabled, forKey: autoTimerKey)
+    func saveAutoScheduleEnabled(_ enabled: Bool) {
+        defaults.set(enabled, forKey: autoScheduleKey)
     }
 }

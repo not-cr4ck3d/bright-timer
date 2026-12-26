@@ -5,8 +5,8 @@ final class BrightnessController: ObservableObject {
     @Published var brightness: Double
     @Published var manualOverride = false
     @Published private(set) var problem: MonitorProblem?
-    @Published var autoTimerEnabled: Bool {
-        didSet { store.saveAutoTimerEnabled(autoTimerEnabled) }
+    @Published var autoScheduleEnabled: Bool {
+        didSet { store.saveAutoScheduleEnabled(autoScheduleEnabled) }
     }
     @Published var rules: [ScheduleRule] {
         didSet { if rules != oldValue { store.save(rules) } }
@@ -38,7 +38,7 @@ final class BrightnessController: ObservableObject {
         self.connectedMonitors = connectedMonitors
         self.now = now
         brightness = Double(store.loadLastBrightness())
-        autoTimerEnabled = store.loadAutoTimerEnabled()
+        autoScheduleEnabled = store.loadAutoScheduleEnabled()
         rules = store.loadRules()
         changesGradually = store.loadChangesGradually()
         gradualMinutes = store.loadGradualMinutes()
@@ -68,7 +68,7 @@ final class BrightnessController: ObservableObject {
     private var activeGradualMinutes: Int { changesGradually ? gradualMinutes : 0 }
 
     func evaluateSchedule() {
-        guard autoTimerEnabled, !manualOverride,
+        guard autoScheduleEnabled, !manualOverride,
               let target = ScheduleRule.brightness(
                   atSecond: ScheduleRule.second(of: now()), in: rules, over: activeGradualMinutes
               )

@@ -3,11 +3,11 @@
 A small, open-source macOS menu bar app that controls your external monitors' hardware brightness over **DDC/CI** and changes it automatically by time of day.
 
 - **Hardware backlight control:** sets each monitor's own brightness instead of applying a software color overlay.
-- **Auto-timer:** sets the brightness at the times you choose. It starts with 80% at 8 AM and 25% at 8 PM.
+- **Auto Schedule:** sets the brightness at the times you choose. It starts with 80% at 8 AM and 25% at 8 PM.
 - **Gradual changes:** moves to the new brightness over 15 minutes, or a length you choose.
 - **All external monitors:** sets every connected external monitor to the same level.
 - **Wake catch-up:** rechecks the schedule as soon as your Mac wakes from sleep.
-- **Manual override:** moving the slider pauses the timer until you choose **Resume Auto-Timer Now** or your Mac wakes from sleep.
+- **Manual override:** moving the slider pauses the schedule until you choose **Resume Auto Schedule** or your Mac wakes from sleep.
 
 This is an early version. It sends brightness commands through a Homebrew command-line tool.
 
@@ -74,22 +74,22 @@ Open **BrightTimer** from Spotlight (**Cmd + Space**) or your Applications folde
 
 **Can't see the sun icon?** The notch on a MacBook can hide it when the menu bar is full. Open BrightTimer from Spotlight again, and its controls appear in a window.
 
-To start it automatically, turn on **Open at Login**, next to **Auto-Timer** in the controls.
+To start it automatically, turn on **Open at Login**, next to **Auto Schedule** in the controls.
 
 ## How to use
 
 Click the sun icon in the menu bar to open the controls.
 
 - **Set the brightness:** drag the slider. It moves in steps of 5%.
-- **Use the schedule:** turn **Auto-Timer** on. Your times and the gradual setting appear, along with the next change.
-- **Turn the schedule off:** switch **Auto-Timer** off. The controls shrink to a simple slider, and the brightness stays where you set it.
+- **Use the schedule:** turn **Auto Schedule** on. Your times and the gradual setting appear, along with the next change.
+- **Turn the schedule off:** switch **Auto Schedule** off. The controls shrink to a simple slider, and the brightness stays where you set it.
 - **Quit:** choose **Quit**, or press **Cmd + Q** while the controls are open.
 
-If you move the slider while Auto-Timer is on, the schedule pauses. Choose **Resume Auto-Timer Now** to go back to it. It also resumes when your Mac wakes from sleep.
+If you move the slider while Auto Schedule is on, the schedule pauses. Choose **Resume Auto Schedule** to go back to it. It also resumes when your Mac wakes from sleep.
 
 ### Set your own schedule
 
-1. Open the controls and turn on **Auto-Timer**.
+1. Open the controls and turn on **Auto Schedule**.
 2. For each row, set a time and drag its slider to the brightness you want.
 3. Choose **Add Time** for another change during the day, or the trash icon to remove one.
 
@@ -110,7 +110,7 @@ The controls show a message if no monitor is connected, the command-line tool is
 - **After a restart:** open BrightTimer again, or turn on **Open at Login** once.
 - **Keep it running:** the schedule only works while the app is open. If you quit, the monitor stays at its last brightness.
 - **After sleep:** you don't need to do anything. The app goes back to the schedule when your Mac wakes, even if you had moved the slider.
-- **What is saved:** your schedule, the **Change gradually** settings, the **Auto-Timer** switch and the last brightness. If Auto-Timer is on when the app opens, it sets the brightness to the schedule.
+- **What is saved:** your schedule, the **Change gradually** settings, the **Auto Schedule** switch and the last brightness. If Auto Schedule is on when the app opens, it sets the brightness to the schedule.
 - **Several monitors:** all external monitors get the same percentage, which can look different on each model. Your Mac's built-in display isn't changed.
 - **Monitor buttons:** the app doesn't notice brightness changes made on the monitor itself, so the slider can show a different value.
 

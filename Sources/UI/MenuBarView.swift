@@ -26,8 +26,8 @@ struct MenuBarView: View {
             Divider()
 
             HStack {
-                Toggle("Auto-Timer", isOn: $controller.autoTimerEnabled)
-                    .onChange(of: controller.autoTimerEnabled) { _, enabled in
+                Toggle("Auto Schedule", isOn: $controller.autoScheduleEnabled)
+                    .onChange(of: controller.autoScheduleEnabled) { _, enabled in
                         if enabled { controller.resumeSchedule() }
                     }
                 Spacer()
@@ -41,9 +41,9 @@ struct MenuBarView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            if controller.autoTimerEnabled {
+            if controller.autoScheduleEnabled {
                 if controller.manualOverride {
-                    Button("Resume Auto-Timer Now", action: controller.resumeSchedule)
+                    Button("Resume Auto Schedule", action: controller.resumeSchedule)
                 } else {
                     TimelineView(.everyMinute) { context in
                         Text(nextChange(after: context.date))
