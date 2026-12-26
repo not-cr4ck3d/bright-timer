@@ -25,15 +25,8 @@ final class BrightnessController: ObservableObject {
     }
     /// The built-in display's level, or nil if it can't be read.
     @Published private(set) var macLevel: Double?
-    @Published var rules: [ScheduleRule] {
-        didSet { if rules != oldValue { store.save(rules) } }
-    }
-    @Published var changesGradually: Bool {
-        didSet { store.saveChangesGradually(changesGradually) }
-    }
-    @Published var gradualMinutes: Int {
-        didSet { store.saveGradualMinutes(gradualMinutes) }
-    }
+    /// The points of the schedule's curve, in order of time.
+    @Published private(set) var points: [SchedulePoint]
 
     private let store: ScheduleStore
     private let monitor: MonitorCommandRunner
@@ -68,13 +61,11 @@ final class BrightnessController: ObservableObject {
         matchesMac = store.loadMatchesMac()
         autoScheduleEnabled = store.loadAutoScheduleEnabled() && !store.loadMatchesMac()
         macOffset = store.loadMacOffset()
-        rules = store.loadRules()
-        changesGradually = store.loadChangesGradually()
-        gradualMinutes = store.loadGradualMinutes()
+        points = store.loadPoints()
         evaluateSchedule()
         updateMatching()
 
-        // Check often enough for gradual changes to look smooth
+        // Check often enough for the monitors to follow the curve smoothly
         Timer.publish(every: 5, tolerance: 1, on: .main, in: .common)
             .autoconnect()
             .sink { [weak self] _ in self?.tick() }
@@ -95,13 +86,9 @@ final class BrightnessController: ObservableObject {
             .store(in: &subscriptions)
     }
 
-    private var activeGradualMinutes: Int { changesGradually ? gradualMinutes : 0 }
-
     func evaluateSchedule() {
         guard autoScheduleEnabled, !manualOverride,
-              let target = ScheduleRule.brightness(
-                  atSecond: ScheduleRule.second(of: now()), in: rules, over: activeGradualMinutes
-              )
+              let target = ScheduleCurve.brightness(atSecond: DayTime.second(of: now()), in: points)
         else { return }
 
         if Int(brightness) != target || lastRequested != target {
@@ -215,28 +202,11 @@ final class BrightnessController: ObservableObject {
         }
     }
 
-    func change(at date: Date) -> ScheduleRule.Change? {
-        ScheduleRule.change(atSecond: ScheduleRule.second(of: date), in: rules, over: activeGradualMinutes)
-    }
-
-    /// Adds a time with the level that already applies then, so nothing changes until it is edited.
-    func addRule() {
-        guard let minute = ScheduleRule.unusedMinute(in: rules),
-              let level = ScheduleRule.active(at: minute, in: rules)?.brightness
-        else { return }
-        rules.append(ScheduleRule(minute: minute, brightness: level))
-        sortRules()
+    /// Saves an edited curve and follows it straight away.
+    func setPoints(_ newPoints: [SchedulePoint]) {
+        guard newPoints != points, !newPoints.isEmpty else { return }
+        points = newPoints
+        store.save(newPoints)
         evaluateSchedule()
-    }
-
-    func deleteRule(id: ScheduleRule.ID) {
-        guard rules.count > 1 else { return }
-        rules.removeAll { $0.id == id }
-        evaluateSchedule()
-    }
-
-    /// Puts the times in order. Not done while a time is being edited, so rows don't move under the pointer.
-    func sortRules() {
-        rules.sort { $0.minute < $1.minute }
     }
 }

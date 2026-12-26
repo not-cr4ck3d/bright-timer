@@ -54,15 +54,9 @@ struct MenuBarView: View {
             if controller.autoScheduleEnabled {
                 if controller.manualOverride {
                     Button("Resume Auto Schedule", action: controller.resumeSchedule)
-                } else {
-                    TimelineView(.everyMinute) { context in
-                        Text(nextChange(after: context.date))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
                 }
 
-                ScheduleEditorView(controller: controller)
+                ScheduleGraphView(controller: controller)
             }
 
             Divider()
@@ -73,18 +67,9 @@ struct MenuBarView: View {
             .keyboardShortcut("q")
         }
         .padding()
-        .frame(width: 300)
+        .frame(width: 360)
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
             loginItem.refresh()
-            controller.sortRules()
         }
-    }
-
-    private func nextChange(after date: Date) -> String {
-        if let change = controller.change(at: date) {
-            return "Changing to \(change.to)% by \(ScheduleRule.timeText(change.endMinute))"
-        }
-        guard let rule = ScheduleRule.next(after: ScheduleRule.minute(of: date), in: controller.rules) else { return "" }
-        return "Next: \(rule.brightness)% at \(ScheduleRule.timeText(rule.minute))"
     }
 }
