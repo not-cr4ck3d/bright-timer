@@ -3,7 +3,6 @@
 A small, open-source macOS menu bar app that controls your external monitors' hardware brightness over **DDC/CI** and changes it automatically by time of day.
 
 <p>
-  <img src="docs/images/auto-schedule-off.png" width="300" align="top" alt="BrightTimer controls with all switches off and brightness at 0%">
   <img src="docs/images/auto-schedule-on.png" width="360" align="top" alt="BrightTimer with Auto Schedule on, showing a smooth brightness curve over the day with four points and a dotted line at the current time">
 </p>
 
