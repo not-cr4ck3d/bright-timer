@@ -34,6 +34,16 @@ struct MenuBarView: View {
                 Toggle("Open at Login", isOn: Binding(get: { loginItem.isEnabled }, set: loginItem.setEnabled))
             }
 
+            Toggle("Match Mac Brightness", isOn: $controller.matchesMac)
+
+            if controller.matchesMac {
+                Text(controller.macLevel.map { "Following your Mac's screen: \(Int($0.rounded()))%" }
+                    ?? "Can't read your Mac's screen brightness. If the lid is closed, open it. Your monitors stay as they are.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             if let message = loginItem.message {
                 Text(message)
                     .font(.caption)

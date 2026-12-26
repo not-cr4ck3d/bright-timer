@@ -108,6 +108,8 @@ struct ScheduleStore {
     private let gradualKey = "changesGradually"
     private let gradualMinutesKey = "gradualMinutes"
     private let lastBrightnessKey = "lastBrightness"
+    private let matchesMacKey = "matchesMac"
+    private let macOffsetKey = "macOffset"
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -153,6 +155,24 @@ struct ScheduleStore {
 
     func saveLastBrightness(_ level: Int) {
         defaults.set(level, forKey: lastBrightnessKey)
+    }
+
+    func loadMatchesMac() -> Bool {
+        defaults.bool(forKey: matchesMacKey)
+    }
+
+    func saveMatchesMac(_ enabled: Bool) {
+        defaults.set(enabled, forKey: matchesMacKey)
+    }
+
+    /// How much brighter the monitors are than the Mac's screen, or nil if it isn't known yet.
+    func loadMacOffset() -> Double? {
+        guard let offset = defaults.object(forKey: macOffsetKey) as? Double, (-100...100).contains(offset) else { return nil }
+        return offset
+    }
+
+    func saveMacOffset(_ offset: Double?) {
+        defaults.set(offset, forKey: macOffsetKey)
     }
 
     func loadAutoScheduleEnabled() -> Bool {
