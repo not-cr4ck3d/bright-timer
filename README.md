@@ -74,31 +74,30 @@ Open **BrightTimer** from Spotlight (**Cmd + Space**) or your Applications folde
 
 **Can't see the sun icon?** The notch on a MacBook can hide it when the menu bar is full. Open BrightTimer from Spotlight again, and its controls appear in a window.
 
-To start it automatically, turn on **Open at Login** in the controls.
+To start it automatically, turn on **Open at Login**, next to **Auto-Timer** in the controls.
 
 ## How to use
 
 Click the sun icon in the menu bar to open the controls.
 
 - **Set the brightness:** drag the slider. It moves in steps of 5%.
-- **Use the schedule:** keep **Auto-Timer** on. The line below it shows the next change.
-- **Turn the schedule off:** switch **Auto-Timer** off. The brightness then stays where you set it.
+- **Use the schedule:** turn **Auto-Timer** on. Your times and the gradual setting appear, along with the next change.
+- **Turn the schedule off:** switch **Auto-Timer** off. The controls shrink to a simple slider, and the brightness stays where you set it.
 - **Quit:** choose **Quit**, or press **Cmd + Q** while the controls are open.
 
 If you move the slider while Auto-Timer is on, the schedule pauses. Choose **Resume Auto-Timer Now** to go back to it. It also resumes when your Mac wakes from sleep.
 
 ### Set your own schedule
 
-1. Open the controls and choose **Edit Schedule**.
+1. Open the controls and turn on **Auto-Timer**.
 2. For each row, set a time and drag its slider to the brightness you want.
 3. Choose **Add Time** for another change during the day, or the trash icon to remove one.
-4. Choose **Done**.
 
 Each brightness lasts until the next time in the list. For example, 80% at 8:00 AM, 50% at 6:00 PM and 25% at 10:00 PM dims the monitor in two steps. Changes are saved as you make them.
 
 ### Change the brightness gradually
 
-**Change gradually** is under **Edit Schedule** and is on by default. It works in both directions, dimming and brightening. Choose 5, 15, 30 or 60 minutes, or turn it off to change at once.
+**Change gradually** is below your times and is on by default. It works in both directions, dimming and brightening. Choose 5, 15, 30 or 60 minutes, or turn it off to change at once.
 
 The change starts at the time you set. For example, with 25% at 8:00 PM and 15 minutes, the monitor starts dimming at 8:00 PM and reaches 25% at 8:15 PM. If the next time comes sooner, the change finishes by then.
 
@@ -111,7 +110,7 @@ The controls show a message if no monitor is connected, the command-line tool is
 - **After a restart:** open BrightTimer again, or turn on **Open at Login** once.
 - **Keep it running:** the schedule only works while the app is open. If you quit, the monitor stays at its last brightness.
 - **After sleep:** you don't need to do anything. The app goes back to the schedule when your Mac wakes, even if you had moved the slider.
-- **What is saved:** your schedule, the **Change gradually** settings and the **Auto-Timer** switch. If Auto-Timer is on when the app opens, it sets the brightness to the schedule.
+- **What is saved:** your schedule, the **Change gradually** settings, the **Auto-Timer** switch and the last brightness. If Auto-Timer is on when the app opens, it sets the brightness to the schedule.
 - **Several monitors:** all external monitors get the same percentage, which can look different on each model. Your Mac's built-in display isn't changed.
 - **Monitor buttons:** the app doesn't notice brightness changes made on the monitor itself, so the slider can show a different value.
 
